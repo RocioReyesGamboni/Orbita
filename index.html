@@ -1905,7 +1905,7 @@ function renderPop(){const p=document.getElementById('pop');if(!p)return;let h='
     h='<div class="ph"><b>Mi reloj</b><span class="pm">Uno solo a la vez</span></div><div class="pbody">'+
       (r?'<div class="rnow"><span class="rt" data-timer="'+r.id+'">'+hms(live(r))+'</span><button class="linkrow" data-open="'+r.id+'">'+esc(ttl(r))+'</button><small>'+esc(r.client)+'</small><button class="btn prim" data-pause="'+r.id+'">'+ico('pause')+'Pausar</button></div>':'<p class="pe">El reloj está apagado. Elegí en qué vas a trabajar.</p>')+
       (mine2.length?'<div class="mlbl2">'+(r?'Cambiar a':'Empezar')+'</div><ul class="rl">'+mine2.slice(0,6).map(t=>'<li><button data-start="'+t.id+'"><span class="pl">'+ico('play')+'</span><span class="nt"><b>'+esc(ttl(t))+'</b><small>'+ST[t.status].l+' · vence '+dmy(t.due)+'</small></span></button></li>').join('')+'</ul>':'')+
-      '<div class="rule">'+ico('clock')+'<p>Si no hay movimiento del mouse ni del teclado durante <b>'+IDLE_MIN+' minutos</b>, el reloj se pausa solo y ese tiempo no se cuenta. '+(idleSys?'Mira la actividad de toda la compu.':'Mira la actividad dentro de Órbita.')+' <button class="linkbtn" data-idletest>Probar la pausa</button></p></div></div>';}
+      '<div class="rule">'+ico('clock')+'<p>El reloj sigue contando aunque estés en otra app, hasta que lo pausás vos. Si te olvidaste de pausarlo, corregí el tiempo en la pestaña <b>Horas</b> de la tarea.</p></div></div>';}
   p.innerHTML=h}
 function searchRes(){const q=(document.getElementById('sq').value||'').trim().toLowerCase(),sc=document.getElementById('sscope').value,r=document.getElementById('sres');
   const ts=S.tasks.filter(t=>(admin()||mine(t))&&(!sc||t.client===sc)).filter(t=>!q||(code(t)+' '+t.title+' '+t.client+' '+P(t.assignee).corto).toLowerCase().includes(q)).sort((a,b)=>(a.status==='completado')-(b.status==='completado')||(isLate(b)-isLate(a))||a.due.localeCompare(b.due));
@@ -1918,20 +1918,14 @@ function searchRes(){const q=(document.getElementById('sq').value||'').trim().to
    o por inactividad de toda la compu si el navegador permite detectarla */
 const away=()=>document.hidden||!document.hasFocus();
 let awaySince=null;
-function onBack(){if(!awaySince)return;const r=running(),since=awaySince;awaySince=null;lastAct=Date.now();
-  if(!r||idleSys||Date.now()-since<45*60000)return;const mins=Math.round((Date.now()-since)/60000);
-  modal('<h3>¿Seguiste trabajando?</h3><p style="color:var(--muted);font-size:14px">Estuviste '+(mins>=60?Math.floor(mins/60)+' h '+(mins%60)+' min':mins+' min')+' fuera de Órbita con el reloj prendido en <b>'+esc(ttl(r))+'</b>. Si seguiste con esta tarea en otra app, queda todo contado.</p><div class="actions"><button class="btn sec" data-awaycut="'+since+'">No, cortar cuando salí</button><button class="btn prim" data-closemodal-btn>Sí, contar todo</button></div>')}
+function onBack(){awaySince=null;lastAct=Date.now()}
 window.addEventListener('blur',()=>{if(!awaySince)awaySince=Date.now()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!awaySince)awaySince=Date.now()}else if(document.hasFocus())onBack()});
 window.addEventListener('focus',onBack);
-function idleCheck(force){if(!me)return;const r=running();if(!r)return;
-  if(!force&&away()){lastAct=Date.now();if(Date.now()-(r.lastSave||0)>60000){r.lastAct=lastAct;r.lastSave=Date.now();save()}return}
-  const gap=Date.now()-lastAct;
-  if(force||gap>=IDLE_MS){const end=Math.max(r.runStart,force?Date.now()-IDLE_MS:lastAct);stopRun(r,end,'Se pausó solo por '+Math.round((Date.now()-end)/60000)+' min sin actividad');hist(r,'el reloj se pausó solo: '+Math.max(IDLE_MIN,Math.round((Date.now()-end)/60000))+' min sin movimiento',1);save();hdr();if(pop==='reloj')renderPop();
-    modal('<h3>¿Seguís ahí?</h3><p style="color:var(--muted);font-size:14px">No hubo movimiento del mouse ni del teclado durante '+IDLE_MIN+' minutos, así que el reloj de <b>'+esc(ttl(r))+'</b> se pausó a las '+new Date(end).toTimeString().slice(0,5)+'. Ese rato no se cuenta.</p><div class="actions"><button class="btn sec" data-closemodal-btn>Listo</button><button class="btn prim" data-resume="'+r.id+'">Sigo trabajando</button></div>');go(view)}
-  else if(Date.now()-(r.lastSave||0)>20000){r.lastAct=lastAct;r.lastSave=Date.now();save()}}
+/* el reloj NO se pausa solo: corre hasta que la persona lo pausa (el tiempo se puede corregir después en Horas) */
+function idleCheck(){if(!me)return;const r=running();if(!r)return;lastAct=Date.now();if(Date.now()-(r.lastSave||0)>60000){r.lastAct=lastAct;r.lastSave=Date.now();save()}}
 setInterval(()=>idleCheck(),15000);
-async function trySysIdle(){if(idleSys||!('IdleDetector' in window))return;try{if(await IdleDetector.requestPermission()!=='granted')return;const d=new IdleDetector();d.addEventListener('change',()=>{if(d.userState==='idle'||d.screenState==='locked')idleCheck(true)});await d.start({threshold:IDLE_MS});idleSys=true}catch(x){}}
+function trySysIdle(){}
 /* demo: a los pocos segundos de entrar, alguien del equipo te menciona */
 function demoMention(){if(demoDone||!me)return;demoDone=true;setTimeout(()=>{if(!me)return;const t=S.tasks.filter(x=>x.assignee===me.id&&x.status!=='completado').sort((a,b)=>a.due.localeCompare(b.due))[0];if(!t)return;const by=C(t).equipo.find(id=>id!==me.id&&id!=='rocio')||'rocio';
   const txt='@'+me.corto+' ¿me pasás cómo vas con esta? El cliente preguntó.';t.comments.push({by,text:txt,d:TODAY+' '+nowHM(),cc:[]});notify(me.id,by,t.id,'mencion',txt);save();checkN();if(openId===t.id)renderSheet()},9000)}
@@ -2492,7 +2486,7 @@ async function enterWith(session){
   const u=TEAM.find(t=>(t.email||'').toLowerCase()===email);
   if(!u){lmsg('Tu mail ('+email+') todavía no está en el equipo. Pedile a Rocío que te sume.');await sb.auth.signOut();return}
   me=u;takeSnap();applyBrand(S);syncTeam();recurTick();
-  S.tasks.forEach(t=>{if(t.running&&t.assignee===me.id&&!t.runStart)t.runStart=Date.now();if(t.running&&t.assignee===me.id&&t.lastAct&&Date.now()-t.lastAct>IDLE_MS){stopRun(t,t.lastAct,'Se pausó solo: se cerró Órbita con el reloj prendido')}});
+  S.tasks.forEach(t=>{if(t.running&&t.assignee===me.id&&!t.runStart)t.runStart=Date.now();});
   if(admin()&&typeof seedNewClients==='function')seedNewClients();
   hojaUser=me.admin?'todos':me.id;tUser='yo';
   S.sessions[me.id]={on:true,in:new Date().toTimeString().slice(0,5),out:''};
