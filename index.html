@@ -210,6 +210,7 @@
   .mbtns button{border:1px solid var(--border);background:#fff;border-radius:20px;padding:4px 10px;font-size:12px;color:var(--violet);font-weight:500}
   .sect{margin-top:20px}
   .sect h3{font-size:16px;margin-bottom:10px}
+  .prow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin:16px 2px 22px;font-size:13.5px}.pcell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plab{color:var(--muted);font-size:12.5px}.psel{border:1.5px solid var(--border);border-radius:9px;padding:5px 8px;font:inherit;font-size:13px;background:#fdfcff;color:inherit;cursor:pointer}.psel.add{border-style:dashed;color:var(--muted)}.ptag{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border-radius:20px;background:#F3EEF7;font-size:13px}.ptag .av{width:20px;height:20px;font-size:9px}.ptag button{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0 4px}.pnone{color:var(--muted);font-size:13px}
   .autosv{font-size:12px;color:var(--muted,#8a8090);margin-left:8px;font-weight:400}.autosv.ok{color:#2E7D4F}
   .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
   .info label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft-2);font-size:13.5px}
@@ -1396,7 +1397,7 @@ const ttl=t=>C(t).code+' - '+t.title;
 const sub=t=>t.client+' - '+(P(t.assignee).area||'General');
 const isLate=t=>t.status!=='completado'&&t.due&&t.due<TODAY;
 const mine=t=>t.assignee===me.id;
-const canEdit=t=>admin()||mine(t);
+const canEdit=t=>admin()||mine(t)||t.maker===me.id||(t.parts||[]).includes(me.id)||(!!me&&t.by===me.id);
 const canApprove=t=>t.status==='revision'&&t.assignee===me.id&&t.maker!==me.id;
 const canHours=()=>!!me&&['rocio','candela'].includes(me.id);
 const isSched=t=>!!t.sched&&!!t.inicio&&t.inicio>TODAY&&['backlog','pendiente'].includes(t.status);
@@ -1405,7 +1406,7 @@ const canDates=()=>!!me&&['rocio','valentina','candela'].includes(me.id);
 const isRev=()=>!!me&&REV.includes(me.id);
 /* participa: le toca, la hace, o la etiquetaron / comentó en la tarea */
 const tagged=t=>!!me&&(t.comments||[]).some(c=>c.by===me.id||(c.cc||[]).includes(me.id)||(c.text||'').toLowerCase().includes('@'+(me.corto||'').toLowerCase()));
-const involved=t=>t.assignee===me.id||t.maker===me.id||tagged(t);
+const involved=t=>t.assignee===me.id||t.maker===me.id||(t.parts||[]).includes(me.id)||tagged(t);
 const inVenc=t=>isLate(t)&&!t.lateAck;
 const approvals=()=>S.tasks.filter(canApprove).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
 const live=t=>t.running&&t.runStart?t.seconds+Math.floor((Date.now()-t.runStart)/1000):t.seconds;
@@ -1592,7 +1593,7 @@ function renderSheet(){
       '<b data-timer="'+t.id+'">'+hms(real)+'</b><small>registradas</small>'+((ed&&WORK.includes(t.status))?'<span class="clkb">'+ico(t.running?'pause':'play')+'</span></button>':'</span>')+'</div>'+
     '<div class="stbar" style="--c:'+(late?'var(--red)':st.c)+'"><div class="stnow"><b><i></i>'+(late?'Atrasada · ':'')+st.l+'</b></div>'+
       '<div class="trans"><div class="row">'+(tr.length?tr.map(x=>'<button class="tbtn '+x[2]+'" data-trans="'+x[0]+'"'+(ed||canApprove(t)?'':' disabled')+'>'+x[1]+'</button>').join(''):'<span style="color:var(--muted)">No disponible</span>')+'</div></div></div>'+
-    '<div class="msg" id="smsg" role="alert"></div>'+
+    partsRow(t,ed)+'<div class="msg" id="smsg" role="alert"></div>'+
     (t.block?'<div class="banner red"><b>Trabada:</b> '+esc(t.block.motivo)+(t.block.propuesta?' · Propone tenerla el '+dmy(t.block.propuesta):'')+'</div>':'')+
     (toCommunity(t)?'<div class="banner amber">Se publica '+(t.pubFin?'':'el ')+pubTxt(t)+' y todavía no está lista. Diseño entrega 3 días antes.</div>':'')+
     '<div class="sect"><h3>Descripción de la tarea'+(ed?' <span class="autosv" id="dsv">Se guarda solo</span>':'')+'</h3>'+(ed?rte('ddesc',t.desc,'Indicaciones, links al brief, lo que haga falta.'):'<div class="rtv">'+(rich(t.desc)||'Sin descripción.')+'</div>')+'</div>'+
@@ -1972,6 +1973,15 @@ window.addEventListener('beforeunload',()=>{if(flushDesc())save()});
 const canLog=l=>!!me&&(gestor()||l.user===me.id);
 const toMin=x=>Number(x.slice(0,2))*60+Number(x.slice(3));
 function editLog(l){modal('<h3>Corregir tiempo</h3><p class="note">Cambiá la fecha o el horario. Queda marcado como cargado a mano'+(admin()?'':' y vuelve a aprobación')+'.</p><div class="two" style="margin-top:14px"><input class="field" type="date" id="eld" value="'+esc(l.date)+'" aria-label="Fecha"><div class="two"><input class="field" type="time" id="elf" value="'+esc(l.from)+'" aria-label="Desde"><input class="field" type="time" id="elt" value="'+esc(l.to)+'" aria-label="Hasta"></div></div><div class="actions"><button class="btn sec" data-lgdel="'+l.id+'" style="margin-right:auto;color:#B42318">Borrar registro</button><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-lgsave="'+l.id+'">Guardar</button></div>')}
+/* responsable y etiquetados: cualquiera que participa puede cambiarlos */
+function partsRow(t,ed){const eq=C(t).equipo||[],pts=(t.parts||[]).filter(id=>id!==t.assignee),free=eq.filter(id=>id!==t.assignee&&!pts.includes(id));
+  return '<div class="prow"><div class="pcell"><span class="plab">Responsable</span>'+(ed?'<select class="psel" id="dresp" aria-label="Responsable">'+eq.concat(eq.includes(t.assignee)?[]:[t.assignee]).map(id=>'<option value="'+id+'"'+(id===t.assignee?' selected':'')+'>'+esc(P(id).corto)+'</option>').join('')+'</select>':'<b>'+esc(P(t.assignee).corto)+'</b>')+'</div>'+
+   '<div class="pcell"><span class="plab">Etiquetados</span>'+pts.map(id=>'<span class="ptag"><span class="av">'+ini(P(id).corto)+'</span>'+esc(P(id).corto)+(ed?'<button data-partdel="'+id+'" aria-label="Quitar a '+esc(P(id).corto)+'">×</button>':'')+'</span>').join('')+
+   (ed&&free.length?'<select class="psel add" id="dpart" aria-label="Etiquetar a alguien"><option value="">+ Etiquetar</option>'+free.map(id=>'<option value="'+id+'">'+esc(P(id).corto)+'</option>').join('')+'</select>':(pts.length?'':'<span class="pnone">Nadie</span>'))+'</div></div>'}
+document.addEventListener('change',e=>{const t=openId&&S.tasks.find(x=>x.id===openId);if(!t||!canEdit(t))return;
+  if(e.target.id==='dpart'&&e.target.value){const id=e.target.value;t.parts=(t.parts||[]).concat(id);notify(id,me.id,t.id,'mencion','@'+P(id).corto+' te etiquetó en '+ttl(t));hist(t,'etiquetó a '+P(id).corto,1);save();renderSheet();go(view);toast(P(id).corto+' ya ve la tarea')}
+  if(e.target.id==='dresp'&&e.target.value&&e.target.value!==t.assignee){const id=e.target.value,old=t.assignee;if(t.running)stopRun(t,null,'Se pausó al cambiar el responsable');
+    t.assignee=id;t.parts=(t.parts||[]).filter(x=>x!==id);if(!t.parts.includes(old))t.parts.push(old);notify(id,me.id,t.id,'mencion','@'+P(id).corto+' ahora tenés a cargo '+ttl(t));hist(t,'pasó la tarea de '+P(old).corto+' a '+P(id).corto,1);save();renderSheet();go(view);toast('Ahora la tiene '+P(id).corto)}});
 function askDelete(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;const h=S.logs.filter(l=>l.task===id).reduce((a,l)=>a+l.secs,0);
   modal('<h3>¿Eliminar esta tarea?</h3><p style="margin:6px 0 4px"><b>'+esc(ttl(t))+'</b></p><p class="note" style="margin:0 0 6px">Se borra para todo el equipo, con sus comentarios y documentos.'+(h?' Las horas que ya se cargaron ('+hm(h)+') quedan en las hojas de horas.':'')+'</p><div class="actions"><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn danger" data-delok="'+id+'">Eliminar tarea</button></div>')}
 function modal(h){document.getElementById('layer').insertAdjacentHTML('beforeend','<div class="modal-bg" data-closemodal><div class="modal" role="dialog" aria-modal="true">'+h+'</div></div>');const f=document.querySelector('.modal input,.modal select,.modal textarea');if(f)f.focus()}
@@ -2221,6 +2231,7 @@ document.addEventListener('click',e=>{
   if(el=q('[data-nread]')){const n=(S.notifs||[]).find(x=>String(x.id)===el.dataset.nread);if(n){n.read=true;save();closePop();hdr();if(n.task){openTask(n.task);tab='comentarios';renderSheet()}else if(n.client&&S.clients[n.client])go('cliente',{client:n.client,tab:n.type==='aumento'?'plan':'tareas'})}return}
   if(el=q('[data-start]')){const t=S.tasks.find(x=>x.id===Number(el.dataset.start));if(t.status==='pendiente'){const r=move(t,'curso');if(r!==true){toast(r);return}if(!t.running)startRun(t)}else startRun(t);toast('Reloj andando en '+ttl(t));renderPop();go(view);return}
   if(el=q('[data-pause]')){const t=S.tasks.find(x=>x.id===Number(el.dataset.pause));stopRun(t);save();toast('Pausado. Quedó en tu hoja de horas.');renderPop();go(view);return}
+  if(el=q('[data-partdel]')){const t=S.tasks.find(x=>x.id===openId);if(t&&canEdit(t)){t.parts=(t.parts||[]).filter(x=>x!==el.dataset.partdel);hist(t,'sacó a '+P(el.dataset.partdel).corto+' de la tarea',1);save();renderSheet();go(view)}return}
   if(el=q('[data-awaycut]')){const r=running(),at=Number(el.dataset.awaycut);if(r){stopRun(r,Math.max(r.runStart,at),'Se cortó al salir de Órbita');hist(r,'descontó el rato fuera de Órbita',1);save();hdr();go(view)}closeModal();toast('Listo: se contó hasta que saliste.');return}
   if(q('[data-idletest]')){lastAct=Date.now()-IDLE_MS-60000;const r=running();if(!r){toast('Primero prendé el reloj en una tarea.');return}if(r.runStart>lastAct)r.runStart=lastAct-20*60000;closePop();idleCheck();return}
   if(el=q('[data-resume]')){const t=S.tasks.find(x=>x.id===Number(el.dataset.resume));closeModal();startRun(t);toast('Reloj andando de nuevo');go(view);return}
