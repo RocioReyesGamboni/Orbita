@@ -131,7 +131,7 @@
   .seg button{border:0;background:transparent;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:500;color:var(--muted)}
   .seg button[aria-pressed="true"]{background:var(--plum);color:#fff}
   .board-wrap{overflow-x:auto;padding-bottom:8px}
-  .board{display:grid;grid-template-columns:repeat(var(--n,6),minmax(190px,1fr));gap:12px;align-items:start}
+  .board{display:grid;grid-template-columns:repeat(var(--n,6),minmax(128px,1fr));gap:12px;align-items:start}
   .col{background:#fff;border:1px solid var(--border);border-top:4px solid var(--c);border-radius:12px;padding:10px;min-width:0}
   .col.over{box-shadow:inset 0 0 0 2px var(--lila)}
   .col h4{font-size:14.5px;display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
@@ -211,6 +211,7 @@
   .sect{margin-top:20px}
   .sect h3{font-size:16px;margin-bottom:10px}
   .prow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin:10px 2px 18px;font-size:13.5px}.pcell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plab{color:var(--muted);font-size:12.5px}.psel{border:1.5px solid var(--border);border-radius:9px;padding:5px 8px;font:inherit;font-size:13px;background:#fdfcff;color:inherit;cursor:pointer}.psel.add{border-style:dashed;color:var(--muted)}.ptag{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border-radius:20px;background:#F3EEF7;font-size:13px}.ptag .av{width:20px;height:20px;font-size:9px}.ptag button{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0 4px}.pnone{color:var(--muted);font-size:13px}
+  .kempty svg{max-width:100%;height:auto}.kc{padding-left:9px!important;padding-right:9px!important}.kc h4{gap:6px}.kc .kpill{white-space:nowrap}
   .autosv{font-size:12px;color:var(--muted,#8a8090);margin-left:8px;font-weight:400}.autosv.ok{color:#2E7D4F}
   .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
   .info label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft-2);font-size:13.5px}
@@ -756,7 +757,7 @@
   .alert span{font-size:13.5px;min-width:0}
 
   /* v16: Kanban único con la gama lila completa */
-  .board.kb{display:grid;grid-template-columns:repeat(8,272px);gap:12px;align-items:stretch}
+  .board.kb{display:grid;grid-template-columns:repeat(8,minmax(118px,1fr));gap:8px;align-items:stretch}
   @media (min-width:961px){.col.kc{min-height:calc(100vh - 250px)}}
   .col.kc{background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 26%,#fff);border-radius:16px;box-shadow:none;padding:12px 10px 10px;min-height:420px}
   .col.kc h4{display:flex;align-items:center;gap:8px;padding:2px 2px 0}
@@ -1427,17 +1428,17 @@ const DISENO_RX=/dise[ñn]|pieza|flyer|placa|banner|logo|render|carrusel|reel|vi
 const needsLink=t=>P(t.assignee).area==='Diseño'||P(t.maker||t.assignee).area==='Diseño'||DISENO_RX.test(t.title||'');
 function transitions(t){
   const L=[],dir=!needsAprob(t);
-  if(t.status==='backlog')L.push(['pendiente','Pasar a Pendientes','']);
-  if(t.status==='pendiente')L.push(['curso','Empezar','']);
+  if(t.status==='backlog')L.push(['pendiente','Pasar a Pendientes',''],['completado','Completar tarea','alt']);
+  if(t.status==='pendiente')L.push(['curso','Empezar',''],['completado','Completar tarea','alt']);
   if(t.status==='curso'){if(dir)L.push(['completado','Completar tarea','']);L.push(['revision','Enviar a aprobación',dir?'alt':''],['block','Pedir ayuda','warn'])}
-  if(t.status==='revision')L.push(['enviado','Aprobar y enviar al cliente',''],['ajustes','Pedir ajustes','alt']);
+  if(t.status==='revision')L.push(['completado','Completar tarea',''],['enviado','Aprobar y enviar al cliente','alt'],['ajustes','Pedir ajustes','alt']);
   if(t.status==='ajustes'){if(dir)L.push(['completado','Ajustes listos: completar','']);L.push(['revision','Ajustes listos: a aprobación',dir?'alt':''],['block','Pedir ayuda','warn'])}
-  if(t.status==='enviado')L.push(['completado','Cerrar tarea',''],['ajustes','El cliente pidió ajustes','alt']);
+  if(t.status==='enviado')L.push(['completado','Completar tarea',''],['ajustes','El cliente pidió ajustes','alt']);
   return L;
 }
-const NEXT={backlog:['pendiente'],pendiente:['curso'],curso:['revision','completado'],revision:['enviado','ajustes'],ajustes:['revision','completado'],enviado:['completado','ajustes'],completado:[]};
+const NEXT={backlog:['pendiente','completado'],pendiente:['curso','completado'],curso:['revision','completado'],revision:['enviado','ajustes','completado'],ajustes:['revision','completado'],enviado:['completado','ajustes'],completado:[]};
 function move(t,to,owner){
-  if(!canEdit(t)&&!(canApprove(t)&&(to==='enviado'||to==='ajustes')))return 'Solo la persona responsable o Rocío pueden mover esta tarea.';
+  if(!canEdit(t)&&!(canApprove(t)&&(to==='enviado'||to==='ajustes'||to==='completado')))return 'Solo la persona responsable o Rocío pueden mover esta tarea.';
   const from=t.status,back=to==='ajustes';
   if(!(NEXT[from]||[]).includes(to))return 'Las tareas avanzan de a un paso. Toda pieza pasa por aprobación, y los ajustes vuelven a aprobación.';
   if(to==='pendiente'&&(!t.assignee||!t.due||!t.inicio))return 'Para pasar a Pendientes necesita responsable, fecha de inicio y de vencimiento.';
@@ -1542,7 +1543,7 @@ function rTareas(m){
   m.innerHTML='<div class="page-h"><div><h1>'+(tUser==='yo'?(admin()?'Mis tareas':'Mis tareas y las que creé'):admin()?(tUser==='todos'?'Tareas del equipo':'Tareas de '+esc(P(tUser).corto)):'Mis tareas')+'</h1><div class="sub">Arrastrá las tarjetas con el mouse para cambiarlas de paso.</div></div><div class="toolbar">'+tSel()+'</div></div>'+
     (kFilt?'<div class="kfilt">Mostrando <b>'+KF[kFilt][0]+'</b> <button class="linkbtn" data-kclear>Ver todo</button></div>':'')+
     '<div class="coltabs">'+defs.map(x=>'<button data-mcol="'+x.key+'" aria-pressed="'+(x.key===mobileCol)+'" style="--c:'+x.c+'"><i></i>'+esc(x.label)+' '+x.total+'</button>').join('')+'</div>'+
-    '<div class="board-wrap"><div class="board kb">'+defs.map(x=>'<section class="col kc'+(x.key==='vencidas'?' kv':'')+(x.key===mobileCol?' show':'')+'" data-col="'+x.key+'" style="--c:'+x.c+';--on:'+x.on+'"><h4><span class="kpill">'+esc(x.label)+'</span><span class="cnt">'+x.total+'</span></h4><div class="cards">'+
+    '<div class="board-wrap"><div class="board kb">'+defs.map(x=>'<section class="col kc'+(x.key==='vencidas'?' kv':'')+(x.key===mobileCol?' show':'')+'" data-col="'+x.key+'" style="--c:'+x.c+';--on:'+x.on+'"><h4><span class="kpill" title="'+esc(x.label)+'">'+esc(({revision:'Aprobación',enviado:'Al cliente',completado:'Cerradas'})[x.key]||x.label)+'</span><span class="cnt">'+x.total+'</span></h4><div class="cards">'+
       (x.items.length?x.items.map(t=>cardHTML(t)).join(''):'<div class="kempty">'+EMPTY+'<p>'+(x.key==='vencidas'?'Nada vencido. Así se llega.':'Arrastrá una tarea y soltala acá.')+'</p></div>')+
       (x.key==='completado'&&x.total>x.items.length?'<button class="linkbtn" data-kf="cerradas" style="justify-self:center">Ver las '+x.total+'</button>':'')+'</div></section>').join('')+'</div></div>';
   bindTU();
@@ -2365,6 +2366,8 @@ document.addEventListener('keydown',e=>{const kc=e.target.closest&&e.target.clos
 let dragId=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-card]');if(c&&c.getAttribute('draggable')==='true'){dragId=Number(c.dataset.card);c.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragId))}catch(x){}}});
 document.addEventListener('dragend',()=>{document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'));document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{if(dragId){const w=e.target.closest&&e.target.closest('.board-wrap');if(w){const r=w.getBoundingClientRect();if(e.clientX>r.right-70)w.scrollLeft+=18;else if(e.clientX<r.left+70)w.scrollLeft-=18}}});
+document.addEventListener('dragend',()=>{setTimeout(()=>{if(dragId){dragId=null;go(view)}},50)});
 document.addEventListener('dragover',e=>{const c=e.target.closest&&(e.target.closest('.col')||e.target.closest('[data-ibox]'));if(c&&dragId){e.preventDefault();document.querySelectorAll('.over').forEach(x=>{if(x!==c)x.classList.remove('over')});c.classList.add('over')}});
 document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-ibox]');const c=e.target.closest&&e.target.closest('.col');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if((!c&&!b)||!dragId)return;e.preventDefault();const t=S.tasks.find(x=>x.id===dragId);dragId=null;if(b)dropBox(t,b.dataset.ibox);else dropTo(t,c.dataset.col)});
 /* Inicio: arrastrar entre cuadros cambia la fecha */
@@ -2475,6 +2478,7 @@ async function refresh(){
   if(!me)return;if(pushing){subscribe._t=setTimeout(refresh,600);return}
   const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select,[contenteditable="true"]')&&!a.closest('#loginForm')){a.addEventListener('blur',()=>setTimeout(refresh,80),{once:true});return}
   if(document.querySelector('.modal'))return setTimeout(refresh,1500);
+  if(typeof dragId!=='undefined'&&dragId)return setTimeout(refresh,1200);
   if(typeof flushDesc==='function')flushDesc();
   await push();await pull();applyBrand(S);syncTeam();takeSnap();checkN();go(view)}
 async function enterWith(session){
