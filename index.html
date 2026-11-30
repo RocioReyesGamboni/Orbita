@@ -210,7 +210,7 @@
   .mbtns button{border:1px solid var(--border);background:#fff;border-radius:20px;padding:4px 10px;font-size:12px;color:var(--violet);font-weight:500}
   .sect{margin-top:20px}
   .sect h3{font-size:16px;margin-bottom:10px}
-  .prow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin:16px 2px 22px;font-size:13.5px}.pcell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plab{color:var(--muted);font-size:12.5px}.psel{border:1.5px solid var(--border);border-radius:9px;padding:5px 8px;font:inherit;font-size:13px;background:#fdfcff;color:inherit;cursor:pointer}.psel.add{border-style:dashed;color:var(--muted)}.ptag{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border-radius:20px;background:#F3EEF7;font-size:13px}.ptag .av{width:20px;height:20px;font-size:9px}.ptag button{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0 4px}.pnone{color:var(--muted);font-size:13px}
+  .prow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin:10px 2px 18px;font-size:13.5px}.pcell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plab{color:var(--muted);font-size:12.5px}.psel{border:1.5px solid var(--border);border-radius:9px;padding:5px 8px;font:inherit;font-size:13px;background:#fdfcff;color:inherit;cursor:pointer}.psel.add{border-style:dashed;color:var(--muted)}.ptag{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border-radius:20px;background:#F3EEF7;font-size:13px}.ptag .av{width:20px;height:20px;font-size:9px}.ptag button{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0 4px}.pnone{color:var(--muted);font-size:13px}
   .autosv{font-size:12px;color:var(--muted,#8a8090);margin-left:8px;font-weight:400}.autosv.ok{color:#2E7D4F}
   .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
   .info label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft-2);font-size:13.5px}
@@ -1591,9 +1591,9 @@ function renderSheet(){
       ((ed&&WORK.includes(t.status))?'<button type="button" class="clk'+(t.running?' on':'')+'" data-timer-toggle aria-label="'+(t.running?'Pausar el reloj':'Empezar el reloj')+'">':'<span class="clk ro">')+
       '<svg class="cd" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><line class="hd" x1="32" y1="32" x2="32" y2="14" data-hand="'+t.id+'" style="transform:rotate('+(real%60)*6+'deg)"/><circle cx="32" cy="32" r="3.4" class="hub"/></svg>'+
       '<b data-timer="'+t.id+'">'+hms(real)+'</b><small>registradas</small>'+((ed&&WORK.includes(t.status))?'<span class="clkb">'+ico(t.running?'pause':'play')+'</span></button>':'</span>')+'</div>'+
-    '<div class="stbar" style="--c:'+(late?'var(--red)':st.c)+'"><div class="stnow"><b><i></i>'+(late?'Atrasada · ':'')+st.l+'</b></div>'+
+    partsRow(t,ed)+'<div class="stbar" style="--c:'+(late?'var(--red)':st.c)+'"><div class="stnow"><b><i></i>'+(late?'Atrasada · ':'')+st.l+'</b></div>'+
       '<div class="trans"><div class="row">'+(tr.length?tr.map(x=>'<button class="tbtn '+x[2]+'" data-trans="'+x[0]+'"'+(ed||canApprove(t)?'':' disabled')+'>'+x[1]+'</button>').join(''):'<span style="color:var(--muted)">No disponible</span>')+'</div></div></div>'+
-    partsRow(t,ed)+'<div class="msg" id="smsg" role="alert"></div>'+
+    '<div class="msg" id="smsg" role="alert"></div>'+
     (t.block?'<div class="banner red"><b>Trabada:</b> '+esc(t.block.motivo)+(t.block.propuesta?' · Propone tenerla el '+dmy(t.block.propuesta):'')+'</div>':'')+
     (toCommunity(t)?'<div class="banner amber">Se publica '+(t.pubFin?'':'el ')+pubTxt(t)+' y todavía no está lista. Diseño entrega 3 días antes.</div>':'')+
     '<div class="sect"><h3>Descripción de la tarea'+(ed?' <span class="autosv" id="dsv">Se guarda solo</span>':'')+'</h3>'+(ed?rte('ddesc',t.desc,'Indicaciones, links al brief, lo que haga falta.'):'<div class="rtv">'+(rich(t.desc)||'Sin descripción.')+'</div>')+'</div>'+
