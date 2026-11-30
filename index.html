@@ -1403,7 +1403,9 @@ const isSched=t=>!!t.sched&&!!t.inicio&&t.inicio>TODAY&&['backlog','pendiente'].
 const pubTxt=t=>t.pubFin?'la semana del '+fday(t.pub)+' al '+fday(t.pubFin):fday(t.pub);
 const canDates=()=>!!me&&['rocio','valentina','candela'].includes(me.id);
 const isRev=()=>!!me&&REV.includes(me.id);
-const involved=t=>t.assignee===me.id||t.maker===me.id;
+/* participa: le toca, la hace, o la etiquetaron / comentó en la tarea */
+const tagged=t=>!!me&&(t.comments||[]).some(c=>c.by===me.id||(c.cc||[]).includes(me.id)||(c.text||'').toLowerCase().includes('@'+(me.corto||'').toLowerCase()));
+const involved=t=>t.assignee===me.id||t.maker===me.id||tagged(t);
 const inVenc=t=>isLate(t)&&!t.lateAck;
 const approvals=()=>S.tasks.filter(canApprove).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
 const live=t=>t.running&&t.runStart?t.seconds+Math.floor((Date.now()-t.runStart)/1000):t.seconds;
