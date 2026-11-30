@@ -1422,9 +1422,10 @@ function startRun(t){S.tasks.forEach(x=>{if(x.running&&x.id!==t.id)stopRun(x)});
 /* transiciones del flujo (como el blueprint de Zoho) */
 /* todos pueden completar directo o mandar a aprobación */
 const needsAprob=t=>false;
-/* el link es obligatorio solo en tareas de diseño (lo hace Diseño o el título habla de diseño/piezas) */
-const DISENO_RX=/dise[ñn]|pieza|flyer|placa|banner|logo|render|carrusel|reel|video|edici[oó]n|animaci|mockup|gr[aá]fic/i;
-const needsLink=t=>P(t.assignee).area==='Diseño'||P(t.maker||t.assignee).area==='Diseño'||DISENO_RX.test(t.title||'');
+/* el link es obligatorio solo si la tarea la hace Diseño (Martina, Juan Cruz, Julieta),
+   salvo reuniones, voz en off, llamadas y similares. El resto (Rocío, Candela, Valentina, Román, Facundo, Adrián) cierra sin link. */
+const NOLINK_RX=/reuni[oó]n|reunion|meet|voz|locuci|llamad|agend|coordin|visita|grabaci|capacita/i;
+const needsLink=t=>P(t.assignee).area==='Diseño'&&!NOLINK_RX.test(t.title||'');
 function transitions(t){
   const L=[],dir=!needsAprob(t);
   if(t.status==='backlog')L.push(['pendiente','Pasar a Pendientes',''],['completado','Completar tarea','alt']);
