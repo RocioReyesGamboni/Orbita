@@ -1414,7 +1414,10 @@ function rInicio(m){
   const ap=approvals().length;
   m.innerHTML='<div class="page-h"><div><h1>Hola, '+esc(me.apodo||me.corto)+'</h1><div class="sub">'+esc(me.rol)+'<span class="sep">|</span>Cada tarea acerca al cliente a cumplir su objetivo.</div></div>'+(ap?'<button class="apnote" data-go="aprobaciones">'+ico('approve')+ap+' '+(ap>1?'piezas esperan':'pieza espera')+' tu aprobación</button>':'')+'</div>'+
    '<div class="k5s">'+k(bOpen.length,'Tareas abiertas','abiertas','k-1')+k(bClosed.length,'Tareas cerradas','cerradas','k-2')+k(ajA.length,'Ajustes abiertos','ajab','k-3')+k(ajC.length,'Ajustes cerrados','ajce','k-4')+
-     '<button class="k5 k-5" data-golist="cerradas"><span class="kl">Entregadas a tiempo</span><b>'+(bClosed.length?Math.round(onTime/bClosed.length*100):0)+'%</b><span class="kbar"><i style="width:'+(bClosed.length?Math.round(onTime/bClosed.length*100):0)+'%"></i></span><small>'+(bClosed.length?onTime+' de '+bClosed.length+' cerradas':'Todavía nada cerrado')+'</small></button></div>'+
+     (()=>{/* entregadas a tiempo: se mide por semana (lunes a domingo) y arranca de cero cada lunes */
+     const ws=weekStart(TODAY),pw=addDays(-7,ws),inW=(t,a,b)=>t.closedAt&&t.closedAt>=a&&(!b||t.closedAt<b),ok=t=>t.closedAt<=t.due;
+     const w=bClosed.filter(t=>inW(t,ws)),wo=w.filter(ok).length,pv=bClosed.filter(t=>inW(t,pw,ws)),pp=pv.length?Math.round(pv.filter(ok).length/pv.length*100):null,pc=w.length?Math.round(wo/w.length*100):0;
+     return '<button class="k5 k-5" data-golist="cerradas"><span class="kl">A tiempo esta semana</span><b>'+(w.length?pc+'%':'—')+'</b><span class="kbar"><i style="width:'+pc+'%"></i></span><small>'+(w.length?wo+' de '+w.length+' cerradas':'Arranca el lunes de cero')+(pp!==null?' · semana pasada '+pp+'%':'')+'</small></button>'})()+'</div>'+
    '<div class="boxes">'+
     box('Mis tareas atrasadas',late,'atrasadas','Nada atrasado. Seguí así.',t=>{const n=daysBetween(t.due,TODAY);return wrow(t,'atrasada por '+n+' día'+(n>1?'s':''),'red')},'b-late','late')+
     box('Mis tareas que vencen hoy',today,'abiertas','Hoy no vence nada.',t=>wrow(t,ST[t.status].l,'mut'),'b-today','hoy')+
