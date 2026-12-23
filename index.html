@@ -1279,6 +1279,7 @@ const TEAM=[
   {id:'roman',nombre:'Román',corto:'Román',rol:'Pauta Publicitaria',area:'Performance',email:'roman@prodos.com.ar'},
   {id:'adrian',nombre:'Adrián',corto:'Adrián',rol:'Pauta Publicitaria',area:'Performance',email:'adrian@prodos.com.ar'}
 ];
+const ACT=()=>TEAM.filter(u=>!u.baja); /* equipo activo: las bajas conservan su historial pero no aparecen en listas ni entran */
 const P=id=>TEAM.find(t=>t.id===id)||{id:'',corto:'Sin asignar',nombre:'Sin asignar',rol:'',area:''};
 const FLOW=['backlog','pendiente','curso','revision','ajustes','enviado','completado'];
 const ST={
@@ -1631,7 +1632,7 @@ function rCliente(m){
       '<label class="lb">Logo de la marca</label><div class="lgrow"><span class="lgprev" id="lgprev">'+(c.logo?'<img src="'+c.logo+'" alt="">':'<b>'+c.code+'</b>')+'</span><label class="btn sec lgbtn">Subir logo<input type="file" id="iflogo" accept="image/*" hidden></label>'+(c.logo?'<button class="linkbtn" data-rmlogo>Quitar</button>':'')+'</div>'+
       '<div class="two"><div><label class="lb">Color principal</label><input class="field colfield" type="color" id="ifc" value="'+esc(c.color)+'"></div><div><label class="lb">Colores de marca (separados por coma)</label><input class="field" id="ifp" placeholder="#AA669C, #F4E9DD" value="'+esc((c.palette||[]).join(', '))+'"></div></div>'+
       '<label class="lb">A cargo del proyecto</label><select class="field" id="ifo">'+c.equipo.map(id=>'<option value="'+id+'"'+(id===c.owner?' selected':'')+'>'+esc(P(id).corto)+'</option>').join('')+'</select>'+
-      '<label class="lb">Equipo</label><div class="chipsel">'+TEAM.map(p=>'<button type="button" data-tm="'+p.id+'" aria-pressed="'+c.equipo.includes(p.id)+'">'+esc(p.corto)+'</button>').join('')+'</div>'+
+      '<label class="lb">Equipo</label><div class="chipsel">'+ACT().map(p=>'<button type="button" data-tm="'+p.id+'" aria-pressed="'+c.equipo.includes(p.id)+'">'+esc(p.corto)+'</button>').join('')+'</div>'+
       '<div class="actions" style="justify-content:flex-start"><button class="btn sec" data-cancelinfo>Cancelar</button><button class="btn prim" data-saveinfo2>Guardar</button></div>'
      :'<dl class="idl"><dt>Servicios</dt><dd>'+(c.servicios.map(esc).join(' · ')||'—')+'</dd><dt>Sitio web</dt><dd>'+esc(c.sitio||'—')+'</dd><dt>Colores de marca</dt><dd><span class="pal">'+[c.color].concat(c.palette||[]).map(x=>'<i style="background:'+esc(x)+'" title="'+esc(x)+'"></i>').join('')+'</span></dd><dt>Activo desde</dt><dd>'+esc(c.desde)+'</dd><dt>A cargo</dt><dd>'+esc(P(c.owner).nombre)+'</dd><dt>Equipo</dt><dd><div class="pteam">'+c.equipo.map(id=>'<span class="av" title="'+esc(P(id).corto)+'">'+ini(P(id).corto)+'</span>').join('')+'</div>'+c.equipo.map(id=>esc(P(id).corto)).join(', ')+'</dd></dl>')+'</div>';};
   if(cTab==='tareas'){const people=c.equipo.slice();
@@ -1662,8 +1663,8 @@ const PCOLORS=['#AA669C','#532D4D','#6a4ca0','#C98A56','#7b7bc4','#7F63A2','#b06
 function openNewProj(){
   modal('<h3>Nuevo proyecto</h3><p style="color:var(--muted);font-size:13px">Solo Rocío y Candela crean proyectos. El equipo que elijas es el único que lo va a ver.</p>'+
     '<div class="two"><div><label for="pn">Nombre <span class="req">*</span></label><input class="field" id="pn" placeholder="Ej: Seguros Giacomelli"></div><div><label for="pc">Código <span class="req">*</span></label><input class="field" id="pc" maxlength="3" placeholder="SG" style="text-transform:uppercase"></div></div>'+
-    '<label>Equipo <span class="req">*</span></label><div class="chipsel" id="pteam">'+TEAM.map(p=>'<button type="button" data-tm="'+p.id+'" aria-pressed="'+(p.id===me.id)+'">'+esc(p.corto)+'</button>').join('')+'</div>'+
-    '<div class="two"><div><label for="po">A cargo del proyecto <span class="req">*</span></label><select class="field" id="po">'+TEAM.map(p=>'<option value="'+p.id+'"'+(p.id===me.id?' selected':'')+'>'+esc(p.corto)+'</option>').join('')+'</select></div><div><label for="ps">Servicios</label><input class="field" id="ps" placeholder="Redes sociales, Publicidad Meta"></div></div>'+
+    '<label>Equipo <span class="req">*</span></label><div class="chipsel" id="pteam">'+ACT().map(p=>'<button type="button" data-tm="'+p.id+'" aria-pressed="'+(p.id===me.id)+'">'+esc(p.corto)+'</button>').join('')+'</div>'+
+    '<div class="two"><div><label for="po">A cargo del proyecto <span class="req">*</span></label><select class="field" id="po">'+ACT().map(p=>'<option value="'+p.id+'"'+(p.id===me.id?' selected':'')+'>'+esc(p.corto)+'</option>').join('')+'</select></div><div><label for="ps">Servicios</label><input class="field" id="ps" placeholder="Redes sociales, Publicidad Meta"></div></div>'+
     '<div class="two"><div><label for="pw">Sitio web</label><input class="field" id="pw" placeholder="marca.com.ar"></div><div><label for="pd">Carpeta de Drive</label><input class="field" id="pd" placeholder="https://drive.google.com/..."></div></div>'+
     (admin()?'<div class="two"><div><label for="pv">Valor mensual del plan</label><input class="field" type="number" id="pv" min="0" step="1000"></div><div><label for="pu">Último aumento</label><input class="field" type="date" id="pu" value="'+TODAY+'"></div></div>':'')+
     '<label>Color</label><div class="colsel">'+PCOLORS.map((c,i)=>'<button type="button" data-pcol="'+c+'" aria-pressed="'+(i===0)+'" style="background:'+c+'" aria-label="Color '+(i+1)+'"></button>').join('')+'</div>'+
@@ -1703,7 +1704,7 @@ function rHojas(m){
   const logs=S.logs.filter(l=>all||l.user===uid).sort((a,b)=>(b.date+b.from).localeCompare(a.date+a.from));
   const sum=a=>a.reduce((x,l)=>x+l.secs,0),H=s=>hm(s).replace(/^0(?=\d)/,'');
   let h='<div class="page-h"><div><h1>Hojas de horas</h1><div class="sub">'+(all?'El total de horas de todo el equipo.':'Cuántas horas hiciste cada día y el total. Se cargan solas con el reloj.')+'</div></div><div class="toolbar">'+
-    (tm?'<label class="who-sel">Persona <select class="field" id="huser"><option value="todos"'+(all?' selected':'')+'>Todo el equipo</option>'+TEAM.map(t=>'<option value="'+t.id+'"'+(t.id===uid?' selected':'')+'>'+esc(t.corto)+'</option>').join('')+'</select></label>':'')+
+    (tm?'<label class="who-sel">Persona <select class="field" id="huser"><option value="todos"'+(all?' selected':'')+'>Todo el equipo</option>'+ACT().map(t=>'<option value="'+t.id+'"'+(t.id===uid?' selected':'')+'>'+esc(t.corto)+'</option>').join('')+'</select></label>':'')+
     '<div class="seg"><button data-htab="calendario" aria-pressed="'+(hojaTab==='calendario')+'">Calendario</button><button data-htab="semana" aria-pressed="'+(hojaTab==='semana')+'">Semana</button><button data-htab="registro" aria-pressed="'+(hojaTab==='registro')+'">Registro</button></div></div></div>';
   if(hojaTab==='calendario'){
     const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+monthOff);const y=base.getFullYear(),mo=base.getMonth();
@@ -1765,7 +1766,7 @@ function gantt(){
     else{const a=t.inicio,b=t.due;if(a<=TODAY)bars+=seg(a,b<TODAY?b:TODAY,'ok');if(b>TODAY)bars+=seg(a>TODAY?a:addDays(1,TODAY),b,'fut');if(l)bars+=seg(addDays(1,b),TODAY,'bad')}
     const last=Math.min(N,idx(l?TODAY:fin)+1);
     return '<div class="grow"><div class="gl"><button class="linkrow" data-open="'+t.id+'"><span class="'+(l?'red':'')+'">'+code(t)+'</span> '+esc(t.title)+'</button><small><span class="cdot2" style="background:'+C(t).color+'"></span>'+(all?'<b class="gwho">'+esc(P(t.assignee).corto)+'</b> · ':'')+esc(t.client)+' · '+(l?'<span class="red">atrasada '+daysBetween(t.due,TODAY)+' d</span>':closed?(t.closedAt>t.due?'<span class="amb">cerró '+daysBetween(t.due,t.closedAt)+' d tarde</span>':'cerrada a tiempo'):ST[t.status].l)+'</small></div><div class="gt">'+bars+(last<N-6?'<span class="glbl" style="left:calc('+pc(last)+' + 6px)">'+esc(C(t).code+' - '+t.title)+' | '+esc(t.client)+'</span>':'')+'</div></div>'}).join('');
-  return '<div class="subbar"><label class="who-sel">Persona <select class="field" id="guser"><option value="todos"'+(gUser==='todos'?' selected':'')+'>Todo el equipo</option>'+TEAM.map(p=>'<option value="'+p.id+'"'+(p.id===gUser?' selected':'')+'>'+esc(p.corto)+'</option>').join('')+'</select></label><button class="btn sec" data-goff="-1" aria-label="Semana anterior">←</button><button class="btn sec" data-goff="0">Hoy</button><button class="btn sec" data-goff="1" aria-label="Semana siguiente">→</button>'+
+  return '<div class="subbar"><label class="who-sel">Persona <select class="field" id="guser"><option value="todos"'+(gUser==='todos'?' selected':'')+'>Todo el equipo</option>'+ACT().map(p=>'<option value="'+p.id+'"'+(p.id===gUser?' selected':'')+'>'+esc(p.corto)+'</option>').join('')+'</select></label><button class="btn sec" data-goff="-1" aria-label="Semana anterior">←</button><button class="btn sec" data-goff="0">Hoy</button><button class="btn sec" data-goff="1" aria-label="Semana siguiente">→</button>'+
    '<span class="glegend"><span><i class="gb ok"></i>En fecha</span><span><i class="gb bad"></i>Fuera de fecha</span><span><i class="gb fut"></i>Por venir</span><span><i class="gtl"></i>Hoy</span></span></div>'+
    '<div class="gwrap"><div class="gantt" style="--n:'+N+'">'+head+(rows||'<div class="grow"><div class="gl"><small>Sin tareas en estas semanas.</small></div><div class="gt"></div></div>')+(ti>=0&&ti<N?'<span class="gtoday" style="left:calc(var(--gl) + (100% - var(--gl)) * '+((ti+.5)/N).toFixed(4)+')"></span>':'')+'</div></div>'+
    '<p class="note">Cada barra va de la fecha de inicio al vencimiento. Lo rojo es tiempo fuera de fecha: lo que se pasó y todavía no se entregó, o lo que se cerró tarde. Arriba, las horas que cargó cada día.</p>';
@@ -1797,7 +1798,7 @@ function rInformes(m){
     const days=[...Array(dim)].map((_,i)=>iso(new Date(y,mo,i+1)));
     const cell=(s,d)=>{const we=[0,6].includes(parseD(d).getDay());return '<td class="'+(we?'we ':'')+(s?'h':'z')+'">'+hm(s).replace(/^0/,'')+(s?'<i style="width:'+Math.min(100,Math.round(s/28800*100))+'%"></i>':'')+'</td>'};
     let rows='';
-    TEAM.forEach(p=>{const ls=S.logs.filter(l=>l.user===p.id&&l.date>=days[0]&&l.date<=days[dim-1]);const tot=ls.reduce((a,l)=>a+l.secs,0);const nt=S.tasks.filter(t=>t.assignee===p.id&&t.status!=='completado').length;
+    ACT().forEach(p=>{const ls=S.logs.filter(l=>l.user===p.id&&l.date>=days[0]&&l.date<=days[dim-1]);const tot=ls.reduce((a,l)=>a+l.secs,0);const nt=S.tasks.filter(t=>t.assignee===p.id&&t.status!=='completado').length;
       rows+='<tr class="person"><td class="p"><button data-exp="'+p.id+'"><span class="av">'+ini(p.corto)+'</span><span>'+esc(p.corto)+'<small>'+nt+' tareas '+(expanded[p.id]?'▴':'▾')+'</small></span></button></td><td class="tot">'+hm(tot)+'</td>'+days.map(d=>cell(ls.filter(l=>l.date===d).reduce((a,l)=>a+l.secs,0),d)).join('')+'</tr>';
       if(expanded[p.id]){const byC={};ls.forEach(l=>{const t=S.tasks.find(x=>x.id===l.task);if(t)(byC[t.client]=byC[t.client]||[]).push(l)});
         Object.entries(byC).forEach(([n,cl])=>{rows+='<tr class="proj"><td class="p">'+esc(n)+'</td><td>'+hm(cl.reduce((a,l)=>a+l.secs,0))+'</td>'+days.map(d=>cell(cl.filter(l=>l.date===d).reduce((a,l)=>a+l.secs,0),d)).join('')+'</tr>'})}
@@ -1807,7 +1808,7 @@ function rInformes(m){
   }else if(infTab==='equipo'){
     const al=teamAlerts();
     h+='<div class="panel"><h4>Para mirar hoy</h4><div class="alerts">'+(al.length?al.map(a=>'<button class="alert '+a[0]+'" data-alert="'+a[3]+'"><b>'+a[1]+'</b><span>'+esc(a[2])+'</span></button>').join(''):'<p>Todo en orden.</p>')+'</div></div>'+
-      '<div class="members">'+TEAM.filter(t=>t.id!==me.id).map(t=>{const s=S.sessions[t.id]||{},w=weekNums(t.id),ent=S.tasks.filter(x=>x.assignee===t.id&&x.status==='completado'&&x.link).sort((a,b)=>b.closedAt.localeCompare(a.closedAt)).slice(0,3);
+      '<div class="members">'+ACT().filter(t=>t.id!==me.id).map(t=>{const s=S.sessions[t.id]||{},w=weekNums(t.id),ent=S.tasks.filter(x=>x.assignee===t.id&&x.status==='completado'&&x.link).sort((a,b)=>b.closedAt.localeCompare(a.closedAt)).slice(0,3);
         return '<div class="member"><div class="mh"><span class="av">'+ini(t.corto)+'</span><div><b>'+esc(t.nombre)+'</b><div style="font-size:12px;color:var(--muted)">'+esc(t.rol)+'</div></div><span class="state '+(s.on?'on':'off')+'">'+(s.on?'Activo ahora':'Fuera')+'</span></div>'+
           '<dl><dt>Último ingreso</dt><dd>'+esc(s.in||'—')+'</dd><dt>Última salida</dt><dd>'+esc(s.on?'Sigue conectado':s.out||'—')+'</dd></dl>'+
           '<div class="mk"><div><b>'+w.cerr+'</b><span>cerradas ('+(w.cerr-w.prev>=0?'+':'')+(w.cerr-w.prev)+')</span></div><div><b>'+(w.cerr?Math.round(w.onTime/w.cerr*100)+'%':'—')+'</b><span>a tiempo</span></div><div class="'+(w.late?'bad':'')+'"><b>'+w.late+'</b><span>atrasadas</span></div><div><b>'+hm(w.secs)+'</b><span>horas</span></div></div>'+
@@ -1827,7 +1828,7 @@ const myN=()=>(S.notifs||[]).filter(n=>n.to===me.id).sort((a,b)=>b.d.localeCompa
 const unread=()=>myN().filter(n=>!n.read);
 const running=()=>S.tasks.find(t=>t.running&&t.assignee===me.id);
 function notify(to,by,task,type,text){if(!to||to===by)return;S.notifs=S.notifs||[];S.notifs.push({id:Date.now()+Math.floor(Math.random()*1e4),to,by,task,type,text,d:TODAY+' '+nowHM(),read:false})}
-function mentionsIn(txt){return TEAM.filter(p=>new RegExp('@'+p.corto.replace(' ','\\s')+'(?![a-záéíóúñ])','i').test(txt)).map(p=>p.id)}
+function mentionsIn(txt){return ACT().filter(p=>new RegExp('@'+p.corto.replace(' ','\\s')+'(?![a-záéíóúñ])','i').test(txt)).map(p=>p.id)}
 /* sonido: dos notas cortas con Web Audio, sin archivos */
 function chime(){if(S.sound===false)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const c=audioCtx,t0=c.currentTime;
   [[880,0],[1318.5,.13]].forEach(([f,o])=>{const g=c.createGain(),os=c.createOscillator();os.type='sine';os.frequency.value=f;g.gain.setValueAtTime(0,t0+o);g.gain.linearRampToValueAtTime(.18,t0+o+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.45);os.connect(g);g.connect(c.destination);os.start(t0+o);os.stop(t0+o+.5)})}catch(x){}}
@@ -1945,7 +1946,7 @@ function syncTeam(){if(S.team&&S.team.length&&S.team!==TEAM)TEAM.splice(0,TEAM.l
 const cumpleTxt=d=>{if(!d)return '';const x=parseD(d);return x.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][x.getMonth()]};
 function nextBday(d){if(!d)return null;const x=parseD(d),t=parseD(TODAY);let n=new Date(t.getFullYear(),x.getMonth(),x.getDate());if(n<t)n=new Date(t.getFullYear()+1,x.getMonth(),x.getDate());return iso(n)}
 function rEquipo(m){
-  const L=TEAM.slice();
+  const L=ACT();
   m.innerHTML='<div class="page-h"><div><h1>Equipo</h1><div class="sub">'+L.length+' personas. Cada una completa su perfil; acá queda todo junto.</div></div><div class="toolbar"><button class="btn prim" data-newmember>+ Sumar persona</button></div></div>'+
     '<div class="grid-cards">'+L.map(u=>{const pr=Object.keys(S.clients).filter(n=>S.clients[n].equipo.includes(u.id)),miss=pfDone(u),nb=nextBday(u.cumple);
       return '<button class="pcard mcard" data-member="'+u.id+'"><div class="top"><span class="av lg">'+ini(u.corto)+'</span><div><h3>'+esc(u.nombre)+'</h3><small class="mrol">'+esc(u.corto)+' · '+esc(u.rol)+'</small></div></div>'+
@@ -1965,9 +1966,16 @@ function profileForm(u,isNew){
 }
 function openMember(id){const isNew=!id,u=isNew?{rol:'Diseño'}:P(id);
   modal('<h3>'+(isNew?'Sumar persona al equipo':esc(u.nombre))+'</h3>'+(isNew?'<p style="color:var(--muted);font-size:13px">Con el mail ya puede entrar. Lo que falte lo completa ella en su perfil.</p>':'')+profileForm(u,isNew)+
-    '<div class="msg" id="pfmsg" role="alert"></div><div class="actions"><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-savemember="'+(id||'')+'">'+(isNew?'Sumar al equipo':'Guardar')+'</button></div>');
+    '<div class="msg" id="pfmsg" role="alert"></div><div class="actions">'+(!isNew&&admin()&&id!==me.id?'<button class="btn sec" data-baja="'+id+'" style="margin-right:auto;color:var(--red)">Dar de baja</button>':'')+'<button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-savemember="'+(id||'')+'">'+(isNew?'Sumar al equipo':'Guardar')+'</button></div>');
   const md=document.getElementById('pfmsg').closest('.modal');md.style.maxWidth='620px';
   md.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');if(b)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))})}
+function darBaja(id){const u=P(id);if(!u.id||!admin()||id===me.id)return;
+  const ab=S.tasks.filter(t=>t.assignee===id&&t.status!=='completado'),pj=Object.keys(S.clients).filter(n=>S.clients[n].equipo.includes(id));
+  modal('<h3>Dar de baja a '+esc(u.corto)+'</h3><p style="color:var(--muted);font-size:13px;line-height:1.5">'+esc(u.corto)+' deja de aparecer en el equipo y ya no puede entrar. Sus tareas cerradas, horas y comentarios quedan como historial.'+(ab.length?' Sus <b>'+ab.length+' tareas abiertas</b> pasan a vos.':'')+'</p><div class="actions"><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-bajaok="'+id+'">Dar de baja</button></div>')}
+function darBajaOk(id){const u=P(id);if(!u.id||!admin()||id===me.id)return;
+  S.tasks.forEach(t=>{if(t.assignee!==id||t.status==='completado')return;if(t.running)stopRun(t);t.assignee=me.id;hist(t,'pasó a '+me.corto+' porque '+u.corto+' ya no está en el equipo')});
+  Object.keys(S.clients).forEach(n=>{const c=S.clients[n];c.equipo=c.equipo.filter(x=>x!==id);if(c.owner===id)c.owner=me.id});
+  u.baja=true;S.team=TEAM;save();closeModal();toast(u.corto+' ya no está en el equipo');go(view)}
 function readProfile(u){const v=k=>{const e=document.getElementById('pf_'+k);return e?e.value.trim():null};
   PFIELDS.concat(BFIELDS).forEach(x=>{const val=v(x[0]);if(val!==null)u[x[0]]=val})}
 function saveMember(id){const msg=document.getElementById('pfmsg'),v=k=>{const e=document.getElementById('pf_'+k);return e?e.value.trim():''};
@@ -1988,7 +1996,7 @@ function rPerfil(m){const u=me,miss=pfDone(u),fotoBox='<h4 class="psec">Foto</h4
     '<h4 class="psec">Cobro <span class="paynote">Se paga del 1 al 10 de cada mes</span></h4><div class="two">'+BFIELDS.map(x=>'<div><label for="pf_'+x[0]+'">'+x[1]+'</label><input class="field" id="pf_'+x[0]+'" type="'+x[3]+'" value="'+esc(u[x[0]]||'')+'" placeholder="'+esc(x[2])+'"></div>').join('')+'</div>'+
     '<p class="hint" style="margin-top:12px">Tus datos de cobro solo los ves vos, Rocío y Candela.</p><h4 class="psec">Contraseña</h4><div class="two"><div><label for="pf_np">Nueva contraseña</label><input class="field" id="pf_np" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div><div style="align-self:end"><button class="btn sec" data-newpass>Cambiar contraseña</button></div></div><div style="margin-top:14px"><button class="btn prim" data-saveperfil>Guardar</button></div></div>';
 }
-function bdayAlerts(){TEAM.forEach(u=>{const nb=nextBday(u.cumple);if(!nb)return;const dl=daysBetween(TODAY,nb);if(dl>7)return;
+function bdayAlerts(){ACT().forEach(u=>{const nb=nextBday(u.cumple);if(!nb)return;const dl=daysBetween(TODAY,nb);if(dl>7)return;
   ['rocio','candela'].forEach(to=>{if(to===u.id)return;const key='cumple|'+u.id+'|'+nb+'|'+to;if(S.notifs.some(x=>x.key===key))return;
     S.notifs.push({id:Date.now()+Math.floor(Math.random()*1e5),key,to,by:'',task:null,client:null,type:'cumple',text:dl===0?'Hoy cumple '+u.corto:u.corto+' cumple el '+cumpleTxt(u.cumple)+' (en '+dl+' días)'+(u.dir?' · '+u.dir:''),d:TODAY+' 08:00',read:false})})})}
 /* ===== tareas recurrentes y programadas ===== */
@@ -2100,7 +2108,7 @@ function openNew(){
     '<div class="msg" id="nmsg" role="alert"></div><div class="actions"><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-create>Crear tarea</button></div>');
   const $=id=>document.getElementById(id),md=$('nc').closest('.modal');md.style.maxWidth='600px';
   /* responsable: solo el equipo del proyecto, con el nombre adelante y el rol en su color */
-  const fillA=()=>{const c=S.clients[$('nc').value]||{},tm=c.equipo||[],a=TEAM.filter(t=>tm.includes(t.id)),cur=$('na').value;
+  const fillA=()=>{const c=S.clients[$('nc').value]||{},tm=c.equipo||[],a=ACT().filter(t=>tm.includes(t.id)),cur=$('na').value;
     const v=a.some(t=>t.id===cur)?cur:(a.some(t=>t.id===me.id)?me.id:(a[0]||{}).id||'');$('na').value=v;
     $('ppbtn').innerHTML=(v?ppRow(P(v)):'<span class="pjn">Elegí quién la hace</span>')+CHEV;
     $('pplist').innerHTML=a.map(t=>'<button type="button" role="option" data-pp="'+t.id+'" aria-selected="'+(t.id===v)+'">'+ppRow(t)+'</button>').join('')};
@@ -2271,6 +2279,8 @@ document.addEventListener('click',e=>{
   if(q('[data-newmember]')){openMember();return}
   if(el=q('[data-member]')){openMember(el.dataset.member);return}
   if(el=q('[data-savemember]')){saveMember(el.dataset.savemember);return}
+  if(el=q('[data-baja]')){darBaja(el.dataset.baja);return}
+  if(el=q('[data-bajaok]')){darBajaOk(el.dataset.bajaok);return}
   if(q('[data-newpass]')){const v=document.getElementById('pf_np').value;if(v.length<8){toast('Usá al menos 8 caracteres.');return}sb.auth.updateUser({password:v}).then(({error})=>toast(error?'No se pudo cambiar: '+error.message:'Contraseña cambiada'));document.getElementById('pf_np').value='';return}
   if(q('[data-saveperfil]')){readProfile(me);S.team=TEAM;save();toast('Perfil guardado');go('perfil');return}
   if(q('[data-createproj]')){createProj();return}
@@ -2453,7 +2463,7 @@ async function refresh(){
 async function enterWith(session){
   const email=((session&&session.user&&session.user.email)||'').toLowerCase();
   await pull();
-  const u=TEAM.find(t=>(t.email||'').toLowerCase()===email);
+  const u=TEAM.find(t=>!t.baja&&(t.email||'').toLowerCase()===email);
   if(!u){lmsg('Tu mail ('+email+') todavía no está en el equipo. Pedile a Rocío que te sume.');await sb.auth.signOut();return}
   me=u;takeSnap();applyBrand(S);syncTeam();recurTick();
   S.tasks.forEach(t=>{if(t.running&&t.assignee===me.id&&!t.runStart)t.runStart=Date.now();});
