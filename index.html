@@ -1007,9 +1007,11 @@
   .rp-tr{border-radius:10px;background:#faf7ff}
   .rp-ok,.rp-no{font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;text-align:center;white-space:nowrap}.rp-ok{background:#e4f6ea;color:#1f7a3f}.rp-no{background:#fdeaec;color:#b3263a}
   .rp-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-th{font-variant-numeric:tabular-nums;color:var(--violet);font-weight:500}
+  .rp-hn{margin:0;font-size:12px;color:var(--plum);text-align:center}.rp-hn b{color:#b36a00}
+  .rp-th small{display:block;font-size:10px;font-weight:500;color:#b36a00}
+  .rp-ex{background:#faf7ff;border-radius:14px;padding:12px 16px;font-size:13px;color:var(--plum)}.rp-ex summary{cursor:pointer;font-weight:500}.rp-ex ul{margin:10px 0 2px;padding-left:18px;display:grid;gap:6px;line-height:1.5}
   @media (max-width:900px){.rp-top{grid-template-columns:1fr}}
   @media (max-width:700px){.rp-cols{gap:8px}.rp-br{grid-template-columns:80px 1fr 44px}.rp-br small{display:none}.rp-ph{grid-template-columns:minmax(0,1fr) 62px 16px;row-gap:8px}.rp-ph .rp-sb{grid-column:1/-1;grid-row:2}.rp-pr{grid-column:1;grid-row:3;text-align:left}.rp-pt{grid-column:2;grid-row:1}.rp-ch{grid-column:3;grid-row:1}.rp-th0{display:none}.rp-tr{grid-template-columns:auto 1fr auto;row-gap:4px}.rp-tn{grid-column:1/-1;grid-row:2;white-space:normal}.rp-tr span:nth-child(3),.rp-tr span:nth-child(4){font-size:12px;color:var(--muted)}}
-  @media print{.side,.topbar,.rp-f,.seg,#toast,.page-h .only{display:none!important}body,.shell,main{background:#fff!important}.rp-chart,.rp-p,.rp-br{box-shadow:none}}
   /* "Entregadas a tiempo": quinta tarjeta de la fila, compacta */
   .k5s{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(335px,1.5fr)}
   .k5s .k-mini{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;align-content:start;min-height:82px;padding:11px 16px 10px;margin:0}
@@ -1864,7 +1866,7 @@ function rReporte(){
   const ok=t=>t.closedAt<=t.due,rate=l=>l.length?Math.round(l.filter(ok).length/l.length*100):null;
   const logs=S.logs.filter(l=>inR(l.date,R.from,R.to)&&(all||l.user===repUser));
   const secs=l=>l.reduce((a,x)=>a+x.secs,0),tsec=t=>secs(logs.filter(l=>l.task===t.id));
-  const fr=rate(mine),okN=mine.filter(ok).length;
+  const fr=rate(mine),okN=mine.filter(ok).length,man=l=>l.filter(x=>x.src==='manual'),pend=logs.filter(x=>x.estado==='pendiente').length;
   /* semanas dentro del período */
   const wk=[];for(let s0=weekStart(R.from);s0<R.to;s0=addDays(7,s0)){const a=s0<R.from?R.from:s0,b=addDays(7,s0)>R.to?R.to:addDays(7,s0),l=mine.filter(t=>inR(t.closedAt,a,b));wk.push({s0,l,r:rate(l)})}
   /* por proyecto */
@@ -1893,16 +1895,17 @@ function rReporte(){
      '<div class="seg" role="group" aria-label="Período">'+btn('sem','Esta semana')+btn('pas','Semana pasada')+btn('mes','Este mes')+btn('mpas','Mes pasado')+'</div>'+
      '<label class="who-sel">Mes <select class="field" id="repmes"><option value="">Elegir mes…</option>'+months.map(m=>'<option value="'+m+'"'+(repPer==='sel'&&repMes===m?' selected':'')+'>'+mlab(m)+'</option>').join('')+'</select></label>'+
      '<label class="who-sel">Desde <input class="field" type="date" id="repd" value="'+(repPer==='rango'?(repD||''):R.from)+'"></label><label class="who-sel">Hasta <input class="field" type="date" id="reph" value="'+(repPer==='rango'?(repH||''):addDays(-1,R.to))+'"></label><button class="btn prim" data-repgo>Ver reporte</button>'+
-     '<button class="btn sec" data-repprint>Imprimir o guardar PDF</button></div>'+
+     '</div>'+
    '<div class="rp-h"><h2>'+esc(who)+'</h2><span>'+esc(R.label)+' · de lunes a viernes</span></div>'+
    '<div class="rp-top"><div class="rp-don"><div class="rp-rw">'+ring+'<div class="rp-rc"><b>'+(fr===null?'—':fr+'<em>%</em>')+'</b><small>a tiempo</small></div></div>'+
-     '<div class="rp-dl"><div><b>'+okN+'</b><span>a tiempo</span></div><div><b class="lt">'+(mine.length-okN)+'</b><span>fuera de fecha</span></div><div><b>'+hm(secs(logs))+'</b><span>horas</span></div></div></div>'+
+     '<div class="rp-dl"><div><b>'+okN+'</b><span>a tiempo</span></div><div><b class="lt">'+(mine.length-okN)+'</b><span>fuera de fecha</span></div><div><b>'+hm(secs(logs))+'</b><span>horas</span></div></div><p class="rp-hn">'+hm(secs(logs)-secs(man(logs)))+' con reloj · <b>'+hm(secs(man(logs)))+' cargadas a mano</b>'+(pend?' · '+pend+' sin aprobar':'')+'</p></div>'+
      '<div class="rp-chart"><h3 class="rp-t">Semana por semana</h3>'+(wk.length?'<div class="rp-cols">'+cols+'</div>':'<p class="hint">No hay semanas para mostrar.</p>')+'<div class="rp-lg"><span><i class="o"></i>A tiempo</span><span><i class="l"></i>Fuera de fecha</span></div></div></div>'+
+   '<details class="rp-ex"><summary>Cómo se cuentan las horas</summary><ul><li><b>Con reloj:</b> cuenta solo mientras el reloj está andando. Se frena solo si la tarea pasa a aprobación o a otro estado, o si cambia de responsable. Cada persona tiene un solo reloj andando a la vez.</li><li><b>Cargadas a mano:</b> quedan marcadas "a mano". Si las carga alguien del equipo, quedan <b>sin aprobar</b> hasta que las apruebes vos en Mis aprobaciones.</li><li><b>Correcciones:</b> cambiar un total queda anotado como ajuste, con quién lo hizo.</li><li><b>Privacidad:</b> cada persona ve solo sus propias horas. Solo vos ves las de todo el equipo, y este reporte no se puede bajar ni imprimir desde la app.</li></ul></details>'+
    people+
    '<h3 class="rp-t">Por proyecto <small>tocá un proyecto para ver cada tarea</small></h3>'+
    (names.length?names.map(n=>{const l=pj[n].sort((a,b)=>a.closedAt.localeCompare(b.closedAt)),c=S.clients[n]||{},op=!!repOpen[n],o=l.filter(ok).length;
      return '<div class="rp-p"><button class="rp-ph" data-rexp="'+esc(n)+'" aria-expanded="'+op+'"><span class="rp-pn">'+(c.color?badge(c,26):'')+'<b>'+esc(n)+'</b></span>'+stack(o,l.length,mxp)+'<span class="rp-pr"><b>'+pc(o,l.length)+'%</b> · '+o+' de '+l.length+'</span><span class="rp-pt">'+hm(secs(logs.filter(x=>l.some(t=>t.id===x.task))))+'</span><span class="rp-ch">'+(op?'▲':'▼')+'</span></button>'+
-       (op?'<div class="rp-tt"><div class="rp-th0"><span>Estado</span><span>Tarea</span><span>Vencía</span><span>Cerró</span><span>Horas</span></div>'+l.map(t=>'<div class="rp-tr"><span class="'+(ok(t)?'rp-ok':'rp-no')+'">'+(ok(t)?'A tiempo':'Tarde '+late(t)+(late(t)===1?' día':' días'))+'</span><span class="rp-tn">'+esc(ttl(t))+'</span><span>'+fdate(t.due)+'</span><span>'+fdate(t.closedAt)+'</span><span class="rp-th">'+hm(tsec(t))+'</span></div>').join('')+'</div>':'')+'</div>'}).join(''):'<p class="hint">No hay tareas cerradas en este período.</p>')+
+       (op?'<div class="rp-tt"><div class="rp-th0"><span>Estado</span><span>Tarea</span><span>Vencía</span><span>Cerró</span><span>Horas</span></div>'+l.map(t=>'<div class="rp-tr"><span class="'+(ok(t)?'rp-ok':'rp-no')+'">'+(ok(t)?'A tiempo':'Tarde '+late(t)+(late(t)===1?' día':' días'))+'</span><span class="rp-tn">'+esc(ttl(t))+'</span><span>'+fdate(t.due)+'</span><span>'+fdate(t.closedAt)+'</span><span class="rp-th">'+hm(tsec(t))+(man(logs.filter(x=>x.task===t.id)).length?'<small>a mano</small>':'')+'</span></div>').join('')+'</div>':'')+'</div>'}).join(''):'<p class="hint">No hay tareas cerradas en este período.</p>')+
    '</div>'}
 function rReportes(m){
   if(!admin()){go('inicio');return}
@@ -2394,7 +2397,6 @@ document.addEventListener('click',e=>{
   if(el=q('[data-rper]')){repPer=el.dataset.rper;go('reportes');return}
   if(el=q('[data-repgo]')){const a=document.getElementById('repd').value,b=document.getElementById('reph').value;if(a&&b&&a<=b){repD=a;repH=b;repPer='rango';go('reportes')}else toast('Poné las dos fechas, de la más vieja a la más nueva.');return}
   if(el=q('[data-rexp]')){repOpen[el.dataset.rexp]=!repOpen[el.dataset.rexp];go('reportes');return}
-  if(el=q('[data-repprint]')){window.print();return}
   if(el=q('[data-exp]')){expanded[el.dataset.exp]=!expanded[el.dataset.exp];go('informes');return}
   if(el=q('[data-alert]')){const a=el.dataset.alert;if(a.startsWith('c:'))go('cliente',{client:a.slice(2),tab:'plan'});else openTask(Number(a));return}
   if(el=q('[data-raise]')){S.clients[el.dataset.raise].plan.ultimo=TODAY;save();toast('Listo. El próximo aviso llega en 3 meses.');go(view);return}
