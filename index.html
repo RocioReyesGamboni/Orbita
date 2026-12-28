@@ -1433,7 +1433,7 @@ function hoja(uid){
 }
 function rInicio(m){
   /* el tablero cuenta lo tuyo y lo que creaste: si se cierra o vuelve con ajustes, se mueve solo */
-  const B=AT().filter(t=>(involved(t)||t.by===me.id)&&!isSched(t)),L=AT().filter(t=>mine(t)&&!isSched(t)),open=L.filter(t=>t.status!=='completado');
+  const B=AT().filter(t=>(t.assignee===me.id||(t.parts||[]).includes(me.id))&&!isSched(t)),L=AT().filter(t=>mine(t)&&!isSched(t)),open=L.filter(t=>t.status!=='completado');
   const bOpen=B.filter(t=>t.status!=='completado'),bClosed=B.filter(t=>t.status==='completado'),ajA=B.filter(t=>t.cambios>0&&t.status!=='completado'),ajC=B.filter(t=>t.cambios>0&&t.status==='completado');
   const pct=B.length?Math.round(bClosed.length/B.length*100):0,onTime=bClosed.filter(t=>!t.closedAt||t.closedAt<=t.due).length;
   const byDue=a=>a.slice().sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
