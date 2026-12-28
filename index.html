@@ -1431,6 +1431,18 @@ function hoja(uid){
   const max=Math.max(4*3600,...per),tot=per.reduce((a,b)=>a+b,0);
   return '<section class="widget w-wide"><h3>Mi hoja de horas<span class="n">'+hm(tot)+' esta semana</span><button class="linkbtn" data-go="hojas">Ver hojas de horas →</button></h3><div class="hbars">'+days.map((d,i)=>'<div class="hb'+(d===TODAY?' hoy':'')+'"><span class="hv">'+(per[i]?hm(per[i]):'')+'</span><span class="hcol"><i style="height:'+Math.round(per[i]/max*100)+'%"></i></span><span class="hd">'+fday(d)+'</span></div>').join('')+'</div></section>';
 }
+/* semanas de lunes a domingo; una semana pertenece al mes en que cae su domingo */
+function atCalc(closed,today){
+  const ok=t=>t.closedAt<=t.due,rate=l=>l.length?Math.round(l.filter(ok).length/l.length*100):null,
+    inR=(t,x,y)=>!!t.closedAt&&t.closedAt>=x&&t.closedAt<y,
+    mOf=ws=>addDays(6,ws).slice(0,7),
+    ws=weekStart(today),mo=mOf(ws),first=mo+'-01',
+    wk=m=>{const L=[];for(let s0=weekStart(m+'-01');mOf(s0)===m;s0=addDays(7,s0))L.push(s0);return L},
+    all=wk(mo),a0=all[0],pm=mOf(addDays(-7,a0)),pall=wk(pm),
+    w=closed.filter(t=>inR(t,ws,addDays(7,ws))),pv=closed.filter(t=>inR(t,addDays(-7,ws),ws)),
+    mm=closed.filter(t=>inR(t,a0,addDays(7,ws))),pmm=closed.filter(t=>inR(t,pall[0],a0)),
+    weeks=all.filter(s0=>s0<=ws).map((s0,i)=>{const l=closed.filter(t=>inR(t,s0,addDays(7,s0)));return {i:i+1,s0,l,r:rate(l),cur:s0===ws}});
+  return {ok,w,mm,wr:rate(w),mr:rate(mm),pwr:rate(pv),pmr:rate(pmm),weeks,first}}
 function rInicio(m){
   /* el tablero cuenta lo tuyo y lo que creaste: si se cierra o vuelve con ajustes, se mueve solo */
   const B=AT().filter(t=>(t.assignee===me.id||(t.parts||[]).includes(me.id))&&!isSched(t)),L=AT().filter(t=>mine(t)&&!isSched(t)),open=L.filter(t=>t.status!=='completado');
@@ -1445,15 +1457,8 @@ function rInicio(m){
   m.innerHTML='<div class="page-h"><div><h1>Hola, '+esc(me.apodo||me.corto)+'</h1><div class="sub">'+esc(me.rol)+'<span class="sep">|</span>Cada tarea acerca al cliente a cumplir su objetivo.</div></div>'+(ap?'<button class="apnote" data-go="aprobaciones">'+ico('approve')+ap+' '+(ap>1?'piezas esperan':'pieza espera')+' tu aprobación</button>':'')+'</div>'+
    '<div class="k5s">'+k(bOpen.length,'Tareas abiertas','abiertas','k-1')+k(bClosed.length,'Tareas cerradas','cerradas','k-2')+k(ajA.length,'Ajustes abiertos','ajab','k-3')+k(ajC.length,'Ajustes cerrados','ajce','k-4')+
      '</div>'+
-     (()=>{/* a tiempo: por semana (lunes a domingo, arranca de cero cada lunes) y total del mes, con el detalle semana por semana */
-     const ok=t=>t.closedAt<=t.due,rate=l=>l.length?Math.round(l.filter(ok).length/l.length*100):null,
-       inR=(t,x,y)=>t.closedAt&&t.closedAt>=x&&t.closedAt<y,
-       ws=weekStart(TODAY),we=addDays(7,ws),pw=addDays(-7,ws),mo=TODAY.slice(0,7),first=mo+'-01',
-       pm=(d=>{d.setMonth(d.getMonth()-1);return iso(d).slice(0,7)})(parseD(first)),
-       w=bClosed.filter(t=>inR(t,ws,we)),pv=bClosed.filter(t=>inR(t,pw,ws)),
-       mm=bClosed.filter(t=>t.closedAt&&t.closedAt.slice(0,7)===mo),pmm=bClosed.filter(t=>t.closedAt&&t.closedAt.slice(0,7)===pm),
-       wr=rate(w),mr=rate(mm),pwr=rate(pv),pmr=rate(pmm),
-       weeks=[];for(let s0=weekStart(first),i=1;s0<=ws;s0=addDays(7,s0),i++){const l=bClosed.filter(t=>inR(t,s0,addDays(7,s0)));weeks.push({i,s0,l,r:rate(l),cur:s0===ws})}
+     (()=>{/* a tiempo: semanas de lunes a domingo. Cada semana es del mes en que termina (su domingo): la del 28 de dic al 3 de ene es la S1 de enero. */
+     const A=atCalc(bClosed,TODAY),{w,mm,wr,mr,pwr,pmr,weeks,first}=A,ok=A.ok;
      const big=(v)=>v===null?'<b class="nil">—</b>':'<b>'+v+'<em>%</em></b>';
      return '<button class="k5 k-5" data-golist="cerradas"><span class="kl">Entregadas a tiempo</span><span class="ot">'+
        '<span class="ot-c"><small class="ot-t">Esta semana</small>'+big(wr)+'<span class="kbar"><i style="width:'+(wr||0)+'%"></i></span><small>'+(w.length?w.filter(ok).length+' de '+w.length+' cerradas':'Arranca el lunes de cero')+(pwr!==null?' · semana pasada '+pwr+'%':'')+'</small></span>'+
@@ -1929,7 +1934,7 @@ function partsRow(t,ed){const eq=C(t).equipo||[],pts=(t.parts||[]).filter(id=>id
 document.addEventListener('change',e=>{const t=openId&&S.tasks.find(x=>x.id===openId);if(!t||!canEdit(t))return;
   if(e.target.id==='dpart'&&e.target.value){const id=e.target.value;t.parts=(t.parts||[]).concat(id);notify(id,me.id,t.id,'mencion','@'+P(id).corto+' te etiquetó en '+ttl(t));hist(t,'etiquetó a '+P(id).corto,1);save();renderSheet();go(view);toast(P(id).corto+' ya ve la tarea')}
   if(e.target.id==='dresp'&&e.target.value&&e.target.value!==t.assignee){const id=e.target.value,old=t.assignee;if(t.running)stopRun(t,null,'Se pausó al cambiar el responsable');
-    t.assignee=id;t.parts=(t.parts||[]).filter(x=>x!==id);if(!t.parts.includes(old))t.parts.push(old);notify(id,me.id,t.id,'mencion','@'+P(id).corto+' ahora tenés a cargo '+ttl(t));hist(t,'pasó la tarea de '+P(old).corto+' a '+P(id).corto,1);save();renderSheet();go(view);toast('Ahora la tiene '+P(id).corto)}});
+    t.assignee=id;if(['backlog','pendiente','curso','ajustes'].includes(t.status))t.maker=id;t.parts=(t.parts||[]).filter(x=>x!==id);if(!t.parts.includes(old))t.parts.push(old);notify(id,me.id,t.id,'mencion','@'+P(id).corto+' ahora tenés a cargo '+ttl(t));hist(t,'pasó la tarea de '+P(old).corto+' a '+P(id).corto,1);save();renderSheet();go(view);toast('Ahora la tiene '+P(id).corto)}});
 const PENCIL='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
 /* editar tarea: nombre, proyecto y (Rocío/Valentina/Candela) fechas */
 function editTask(t){const prj=CLs().filter(n=>admin()||(S.clients[n].equipo||[]).includes(me.id)||n===t.client);
@@ -2475,6 +2480,8 @@ async function pull(){
   const sessions={};out.sesiones.forEach(r=>sessions[r.id]=r.data);
   const prevSound=S&&S.sound!==undefined?S.sound:localSound();
   S={clients,tasks:out.tasks.map(r=>r.data),logs:out.logs.map(r=>r.data),notifs:out.notifs.map(r=>r.data),sessions,team:TEAM,nextId:uid(),sound:prevSound,ccFix1:true};
+  /* quien tiene la tarea para hacerla es quien la hizo; Rocío (o quien la creó) queda como dueña en 'Por ...' */
+  S.tasks.forEach(t=>{if(['backlog','pendiente','curso','ajustes'].includes(t.status)&&t.assignee&&t.maker!==t.assignee)t.maker=t.assignee});
   if(me)me=TEAM.find(t=>t.id===me.id)||me;
 }
 let live_ch=null;
