@@ -1442,7 +1442,7 @@ function side(){
   const late=AT().filter(t=>mine(t)&&isLate(t)).length;
   const ap=approvals().length+(admin()?S.logs.filter(l=>l.estado==='pendiente'&&l.src==='manual').length:0);
   const items=[['inicio','Inicio','home'],['tareas','Tareas','tasks',late]].concat(isRev()?[['aprobaciones','Mis aprobaciones','approve',ap,'vio']]:[]).concat([['proyectos','Proyectos','folder'],['hojas','Hojas de horas','clock']]);
-  if(admin())items.push(['reportes','Reportes','tasks']);
+  items.push(['reportes','Reportes','tasks']);
   if(gestor())items.push(['admin','Administración','chart']);
   const recs=CLs().filter(n=>admin()||S.clients[n].equipo.includes(me.id)).slice(0,8);
   document.getElementById('side').innerHTML='<div class="sbrand"><div class="brand">'+PIN('ringSide')+'<span class="brand-word lbl">Prodos</span></div><button class="sidecol" data-sidecol aria-label="'+(sideMin?'Abrir menú':'Cerrar menú')+'" title="'+(sideMin?'Abrir menú':'Cerrar menú')+'"><svg class="i" viewBox="0 0 24 24"><path d="'+(sideMin?'M10 6l6 6-6 6':'M14 6l-6 6 6 6')+'"/></svg></button></div>'+
@@ -1859,7 +1859,7 @@ function repRange(){const ws=weekStart(TODAY),cap=addDays(7,ws);let from,to,labe
   else{from=repD||addDays(-6);to=addDays(1,repH||TODAY);label=dmy(from)+' al '+dmy(addDays(-1,to))}
   if(to>cap)to=cap;return {from,to,label}}
 function rReporte(){
-  const eq=ACT();if(!repUser||(repUser!=='todos'&&!eq.some(u=>u.id===repUser)))repUser=(eq.find(u=>u.id!==me.id)||eq[0]).id;
+  const eq=admin()?ACT():ACT().filter(u=>u.id===me.id);if(!admin())repUser=me.id;else if(!repUser||(repUser!=='todos'&&!eq.some(u=>u.id===repUser)))repUser=(eq.find(u=>u.id!==me.id)||eq[0]).id;
   const R=repRange(),all=repUser==='todos',who=all?'Todo el equipo':P(repUser).nombre||P(repUser).corto;
   const inR=(d,a,b)=>!!d&&d>=a&&d<b;
   const mine=S.tasks.filter(t=>t.status==='completado'&&inR(t.closedAt,R.from,R.to)&&(all||doer(t)===repUser));
@@ -1891,7 +1891,7 @@ function rReporte(){
     people='<h3 class="rp-t">Por persona</h3><div class="rp-bars">'+L.map(x=>'<div class="rp-br"><span class="rp-bn">'+esc(x.u.corto)+'</span>'+stack(x.o,x.n,mx)+'<b>'+pc(x.o,x.n)+'%</b><small>'+x.o+' de '+x.n+'</small></div>').join('')+'</div>'}
   const mxp=Math.max(1,...names.map(n=>pj[n].length));
   return '<div class="rp">'+
-   '<div class="rp-f"><label class="who-sel">Persona <select class="field" id="repuser">'+eq.map(u=>'<option value="'+u.id+'"'+(u.id===repUser?' selected':'')+'>'+esc(u.corto)+'</option>').join('')+'<option value="todos"'+(all?' selected':'')+'>Todo el equipo</option></select></label>'+
+   '<div class="rp-f">'+(admin()?'<label class="who-sel">Persona <select class="field" id="repuser">'+eq.map(u=>'<option value="'+u.id+'"'+(u.id===repUser?' selected':'')+'>'+esc(u.corto)+'</option>').join('')+'<option value="todos"'+(all?' selected':'')+'>Todo el equipo</option></select></label>':'')+
      '<div class="seg" role="group" aria-label="Período">'+btn('sem','Esta semana')+btn('pas','Semana pasada')+btn('mes','Este mes')+btn('mpas','Mes pasado')+'</div>'+
      '<label class="who-sel">Mes <select class="field" id="repmes"><option value="">Elegir mes…</option>'+months.map(m=>'<option value="'+m+'"'+(repPer==='sel'&&repMes===m?' selected':'')+'>'+mlab(m)+'</option>').join('')+'</select></label>'+
      '<label class="who-sel">Desde <input class="field" type="date" id="repd" value="'+(repPer==='rango'?(repD||''):R.from)+'"></label><label class="who-sel">Hasta <input class="field" type="date" id="reph" value="'+(repPer==='rango'?(repH||''):addDays(-1,R.to))+'"></label><button class="btn prim" data-repgo>Ver reporte</button>'+
@@ -1900,7 +1900,7 @@ function rReporte(){
    '<div class="rp-top"><div class="rp-don"><div class="rp-rw">'+ring+'<div class="rp-rc"><b>'+(fr===null?'—':fr+'<em>%</em>')+'</b><small>a tiempo</small></div></div>'+
      '<div class="rp-dl"><div><b>'+okN+'</b><span>a tiempo</span></div><div><b class="lt">'+(mine.length-okN)+'</b><span>fuera de fecha</span></div><div><b>'+hm(secs(logs))+'</b><span>horas</span></div></div><p class="rp-hn">'+hm(secs(logs)-secs(man(logs)))+' con reloj · <b>'+hm(secs(man(logs)))+' cargadas a mano</b>'+(pend?' · '+pend+' sin aprobar':'')+'</p></div>'+
      '<div class="rp-chart"><h3 class="rp-t">Semana por semana</h3>'+(wk.length?'<div class="rp-cols">'+cols+'</div>':'<p class="hint">No hay semanas para mostrar.</p>')+'<div class="rp-lg"><span><i class="o"></i>A tiempo</span><span><i class="l"></i>Fuera de fecha</span></div></div></div>'+
-   '<details class="rp-ex"><summary>Cómo se cuentan las horas</summary><ul><li><b>Con reloj:</b> cuenta solo mientras el reloj está andando. Se frena solo si la tarea pasa a aprobación o a otro estado, o si cambia de responsable. Cada persona tiene un solo reloj andando a la vez.</li><li><b>Cargadas a mano:</b> quedan marcadas "a mano". Si las carga alguien del equipo, quedan <b>sin aprobar</b> hasta que las apruebes vos en Mis aprobaciones.</li><li><b>Correcciones:</b> cambiar un total queda anotado como ajuste, con quién lo hizo.</li><li><b>Privacidad:</b> cada persona ve solo sus propias horas. Solo vos ves las de todo el equipo, y este reporte no se puede bajar ni imprimir desde la app.</li></ul></details>'+
+   '<details class="rp-ex"><summary>Cómo se cuentan las horas</summary><ul><li><b>Con reloj:</b> cuenta solo mientras el reloj está andando. Se frena solo si la tarea pasa a aprobación o a otro estado, o si cambia de responsable. Cada persona tiene un solo reloj andando a la vez.</li><li><b>Cargadas a mano:</b> quedan marcadas "a mano". Si las carga alguien del equipo, quedan <b>sin aprobar</b> hasta que las apruebes vos en Mis aprobaciones.</li><li><b>Correcciones:</b> cambiar un total queda anotado como ajuste, con quién lo hizo.</li><li><b>Privacidad:</b> cada persona ve solo sus propias horas. Solo Rocío ve las de todo el equipo.</li></ul></details>'+
    people+
    '<h3 class="rp-t">Por proyecto <small>tocá un proyecto para ver cada tarea</small></h3>'+
    (names.length?names.map(n=>{const l=pj[n].sort((a,b)=>a.closedAt.localeCompare(b.closedAt)),c=S.clients[n]||{},op=!!repOpen[n],o=l.filter(ok).length;
@@ -1908,11 +1908,10 @@ function rReporte(){
        (op?'<div class="rp-tt"><div class="rp-th0"><span>Estado</span><span>Tarea</span><span>Vencía</span><span>Cerró</span><span>Horas</span></div>'+l.map(t=>'<div class="rp-tr"><span class="'+(ok(t)?'rp-ok':'rp-no')+'">'+(ok(t)?'A tiempo':'Tarde '+late(t)+(late(t)===1?' día':' días'))+'</span><span class="rp-tn">'+esc(ttl(t))+'</span><span>'+fdate(t.due)+'</span><span>'+fdate(t.closedAt)+'</span><span class="rp-th">'+hm(tsec(t))+(man(logs.filter(x=>x.task===t.id)).length?'<small>a mano</small>':'')+'</span></div>').join('')+'</div>':'')+'</div>'}).join(''):'<p class="hint">No hay tareas cerradas en este período.</p>')+
    '</div>'}
 function rReportes(m){
-  if(!admin()){go('inicio');return}
-  m.innerHTML='<div class="page-h"><div><h1>Reportes <span class="only">Solo vos</span></h1><div class="sub">Cuánto cumplió cada persona, semana por semana, y todas las tareas que lo respaldan.</div></div></div>'+rReporte();bindReporte()}
+  m.innerHTML='<div class="page-h"><div><h1>Reportes'+(admin()?' <span class="only">Ves a todo el equipo</span>':' <span class="only">Solo tus datos</span>')+'</h1><div class="sub">'+(admin()?'Cuánto cumplió cada persona, semana por semana, y todas las tareas que lo respaldan.':'Cuánto cumpliste vos, semana por semana, y todas las tareas que lo respaldan.')+'</div></div></div>'+rReporte();bindReporte()}
 function bindReporte(){
   const g=id=>document.getElementById(id);
-  g('repuser').addEventListener('change',e=>{repUser=e.target.value;go('reportes')});
+  if(g('repuser'))g('repuser').addEventListener('change',e=>{repUser=e.target.value;go('reportes')});
   g('repmes').addEventListener('change',e=>{if(e.target.value){repMes=e.target.value;repPer='sel';go('reportes')}});}
 function rInformes(m){
   if(!admin()){go('inicio');return}
