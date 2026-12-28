@@ -974,32 +974,42 @@
 
   /* a tiempo: semana, mes y semanas del mes (a todo el ancho, nada superpuesto) */
   /* reporte por persona */
-  .rp{display:grid;gap:14px}
+  .rp{display:grid;gap:16px}
   .rp-f{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
   .rp-f .who-sel{display:grid;gap:4px;font-size:12px;color:var(--muted)}
-  .rp-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.rp-h h2{font-family:var(--display);font-weight:500;font-size:26px;margin:0}.rp-h span{color:var(--muted);font-size:13px}
-  .rp-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  .rp-c{display:grid;gap:3px;background:#f3ecff;border-radius:16px;padding:14px 18px}
-  .rp-c small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--violet)}
-  .rp-c b{font-family:var(--display);font-weight:500;font-size:34px;line-height:1.1;color:var(--violet);display:flex;align-items:baseline;gap:2px}.rp-c b em{font-style:normal;font-size:.5em}
-  .rp-c span{font-size:12.5px;color:var(--plum);opacity:.85}
-  .rp-t{font-family:var(--display);font-weight:500;font-size:17px;margin:8px 0 0}.rp-t small{font-size:12px;color:var(--muted);font-family:inherit;margin-left:8px}
-  .rp-w{display:grid;gap:6px}
-  .rp-wr{display:grid;grid-template-columns:44px minmax(120px,190px) minmax(80px,1fr) 52px 86px;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px rgba(78,50,79,.06)}
-  .rp-wn{font-weight:600;color:var(--violet)}.rp-wd{font-size:13px;color:var(--plum)}
-  .rp-wb{height:8px;border-radius:99px;background:#efe8fb;overflow:hidden}.rp-wb i{display:block;height:100%;background:var(--violet);border-radius:99px}
-  .rp-wr b{font-variant-numeric:tabular-nums;text-align:right}.rp-wr small{font-size:12px;color:var(--muted);text-align:right}
-  .rp-fin{background:#f3ecff;box-shadow:none}
+  .rp-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:4px}.rp-h h2{font-family:var(--display);font-weight:500;font-size:28px;margin:0}.rp-h span{color:var(--muted);font-size:13px}
+  .rp-t{font-family:var(--display);font-weight:500;font-size:17px;margin:0}.rp-t small{font-size:12px;color:var(--muted);font-family:inherit;margin-left:8px}
+  .rp-top{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:16px;align-items:stretch}
+  .rp-don{display:grid;gap:14px;justify-items:center;background:#f3ecff;border-radius:18px;padding:20px 18px}
+  .rp-rw{position:relative;width:148px;height:148px}.rp-ring{width:100%;height:100%;display:block}
+  .rp-rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .rp-rc b{font-family:var(--display);font-weight:500;font-size:38px;line-height:1;color:var(--violet);display:flex;align-items:baseline;justify-content:center;gap:1px}.rp-rc b em{font-style:normal;font-size:.45em}
+  .rp-rc small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--plum);opacity:.8;margin-top:2px}
+  .rp-dl{display:flex;gap:18px;justify-content:center}.rp-dl div{display:grid;gap:1px;text-align:center}.rp-dl b{font-family:var(--display);font-weight:500;font-size:20px;color:var(--violet)}.rp-dl b.lt{color:#c0405a}.rp-dl span{font-size:11px;color:var(--plum);opacity:.8}
+  .rp-chart{display:grid;gap:12px;background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(78,50,79,.06);align-content:start}
+  .rp-cols{display:flex;gap:14px;align-items:flex-end;min-height:190px;padding-top:6px}
+  .rp-col{flex:1 1 0;min-width:0;max-width:96px;display:grid;justify-items:center;gap:2px;align-content:end}
+  .rp-col b{font-size:13px;font-variant-numeric:tabular-nums;color:var(--plum)}
+  .rp-cb{display:flex;flex-direction:column;width:100%;border-radius:8px;overflow:hidden;background:#efe8fb}
+  .rp-cb .o,.rp-sb .o,.rp-lg .o{background:#6a4ca0}.rp-cb .l,.rp-sb .l,.rp-lg .l{background:#f0a3b2}.rp-cb .e{flex:1;background:#efe8fb}
+  .rp-col small{font-weight:600;color:var(--violet);margin-top:4px}.rp-col em{font-style:normal;font-size:11.5px;color:var(--plum)}.rp-col u{text-decoration:none;font-size:10.5px;color:var(--muted)}
+  .rp-lg{display:flex;gap:18px;font-size:12px;color:var(--plum)}.rp-lg span{display:flex;align-items:center;gap:6px}.rp-lg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+  .rp-bars{display:grid;gap:6px}.rp-br{display:grid;grid-template-columns:110px minmax(0,1fr) 52px 70px;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px rgba(78,50,79,.06)}
+  .rp-bn{font-weight:500}.rp-br b{text-align:right;font-variant-numeric:tabular-nums}.rp-br small{color:var(--muted);text-align:right}
+  .rp-sb{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#efe8fb}.rp-sb i{display:block}
   .rp-p{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(78,50,79,.06);overflow:hidden}
-  .rp-ph{display:grid;grid-template-columns:minmax(0,1fr) auto auto 20px;gap:16px;align-items:center;width:100%;padding:12px 16px;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  .rp-pn{display:flex;align-items:center;gap:10px;min-width:0}.rp-pn b{font-weight:500}.rp-pn small{color:var(--muted)}
-  .rp-pr{font-size:12.5px;color:var(--plum)}.rp-pt{font-weight:600;color:var(--violet);font-variant-numeric:tabular-nums}.rp-ch{font-size:10px;color:var(--muted)}
-  .rp-tl{list-style:none;margin:0;padding:2px 10px 10px;display:grid;gap:4px}
-  .rp-tl li{display:grid;grid-template-columns:96px minmax(0,1fr) auto 56px;gap:12px;align-items:center;padding:8px 8px;border-radius:10px;background:#faf7ff;font-size:13px}
-  .rp-ok,.rp-no{font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 9px;text-align:center}.rp-ok{background:#e4f6ea;color:#1f7a3f}.rp-no{background:#fdeaec;color:#b3263a}
-  .rp-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-td{color:var(--muted);font-size:12px}.rp-th{text-align:right;font-variant-numeric:tabular-nums;color:var(--violet);font-weight:500}
-  @media (max-width:760px){.rp-k{grid-template-columns:1fr}.rp-wr{grid-template-columns:36px 1fr 48px;row-gap:6px}.rp-wd{grid-column:2/4}.rp-wb{grid-column:1/3}.rp-wr small{grid-column:3;grid-row:2;text-align:right}.rp-fin .rp-wn{grid-column:1}.rp-ph{grid-template-columns:minmax(0,1fr) auto 16px}.rp-pr{display:none}.rp-tl li{grid-template-columns:1fr auto;}.rp-ok,.rp-no{justify-self:start}.rp-tn{grid-column:1/-1;white-space:normal}.rp-td{grid-column:1}.rp-th{grid-column:2;grid-row:1}}
-  @media print{.side,.topbar,.rp-f,.seg,#toast,.page-h .only{display:none!important}body,.shell,main{background:#fff!important}.rp-c,.rp-wr,.rp-p{box-shadow:none}.rp-tl{display:grid}}
+  .rp-ph{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 130px 64px 18px;gap:16px;align-items:center;width:100%;padding:13px 16px;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .rp-pn{display:flex;align-items:center;gap:10px;min-width:0}.rp-pn b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rp-pr{font-size:12.5px;color:var(--plum);text-align:right}.rp-pr b{color:var(--violet)}.rp-pt{font-weight:600;color:var(--violet);font-variant-numeric:tabular-nums;text-align:right}.rp-ch{font-size:10px;color:var(--muted)}
+  .rp-tt{display:grid;gap:3px;padding:0 10px 12px}
+  .rp-th0,.rp-tr{display:grid;grid-template-columns:104px minmax(0,1fr) 70px 70px 56px;gap:12px;align-items:center;padding:7px 10px;font-size:13px}
+  .rp-th0{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.rp-th0 span:last-child,.rp-tr .rp-th{text-align:right}
+  .rp-tr{border-radius:10px;background:#faf7ff}
+  .rp-ok,.rp-no{font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;text-align:center;white-space:nowrap}.rp-ok{background:#e4f6ea;color:#1f7a3f}.rp-no{background:#fdeaec;color:#b3263a}
+  .rp-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-th{font-variant-numeric:tabular-nums;color:var(--violet);font-weight:500}
+  @media (max-width:900px){.rp-top{grid-template-columns:1fr}}
+  @media (max-width:700px){.rp-cols{gap:8px}.rp-br{grid-template-columns:80px 1fr 44px}.rp-br small{display:none}.rp-ph{grid-template-columns:minmax(0,1fr) 62px 16px;row-gap:8px}.rp-ph .rp-sb{grid-column:1/-1;grid-row:2}.rp-pr{grid-column:1;grid-row:3;text-align:left}.rp-pt{grid-column:2;grid-row:1}.rp-ch{grid-column:3;grid-row:1}.rp-th0{display:none}.rp-tr{grid-template-columns:auto 1fr auto;row-gap:4px}.rp-tn{grid-column:1/-1;grid-row:2;white-space:normal}.rp-tr span:nth-child(3),.rp-tr span:nth-child(4){font-size:12px;color:var(--muted)}}
+  @media print{.side,.topbar,.rp-f,.seg,#toast,.page-h .only{display:none!important}body,.shell,main{background:#fff!important}.rp-chart,.rp-p,.rp-br{box-shadow:none}}
   /* "Entregadas a tiempo": quinta tarjeta de la fila, compacta */
   .k5s{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(335px,1.5fr)}
   .k5s .k-mini{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;align-content:start;min-height:82px;padding:11px 16px 10px;margin:0}
@@ -1864,6 +1874,20 @@ function rReporte(){
   const months=[];{let m=wMonth(weekStart(TODAY));for(let i=0;i<12;i++){months.push(m);const d=parseD(m+'-01');d.setMonth(d.getMonth()-1);m=iso(d).slice(0,7)}}
   const mlab=m=>{const d=parseD(m+'-01');return MESm[d.getMonth()].charAt(0).toUpperCase()+MESm[d.getMonth()].slice(1)+' '+d.getFullYear()};
   const late=t=>daysBetween(t.due,t.closedAt);
+  const pc=(n,t)=>t?Math.round(n/t*100):null;
+  const stack=(o,t,mx)=>'<span class="rp-sb" style="width:'+(mx?Math.max(6,Math.round(t/mx*100)):0)+'%"><i class="o" style="flex:'+o+'"></i><i class="l" style="flex:'+(t-o)+'"></i></span>';
+  /* anillo */
+  const R2=46,C2=2*Math.PI*R2,dash=(fr||0)/100*C2;
+  const ring='<svg viewBox="0 0 120 120" class="rp-ring" aria-hidden="true"><circle cx="60" cy="60" r="'+R2+'" fill="none" stroke="#efe8fb" stroke-width="13"/>'+(mine.length?'<circle cx="60" cy="60" r="'+R2+'" fill="none" stroke="#6a4ca0" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+dash+' '+C2+'" transform="rotate(-90 60 60)"/>':'')+'</svg>';
+  /* columnas por semana */
+  const mxw=Math.max(1,...wk.map(x=>x.l.length));
+  const cols=wk.map((x,i)=>{const n=x.l.length,o=x.l.filter(ok).length,h=n?Math.max(14,Math.round(n/mxw*120)):0;
+    return '<div class="rp-col"><b>'+(x.r===null?'—':x.r+'%')+'</b><span class="rp-cb" style="height:'+(h||3)+'px">'+(n?'<i class="o" style="flex:'+o+'"></i><i class="l" style="flex:'+(n-o)+'"></i>':'<i class="e"></i>')+'</span><small>S'+(i+1)+'</small><em>'+(n?o+' de '+n:'sin cierres')+'</em><u>'+fdate(x.s0)+'</u></div>'}).join('');
+  /* por persona (solo en "todo el equipo") */
+  let people='';
+  if(all){const L=eq.map(u=>{const l=mine.filter(t=>doer(t)===u.id);return {u,n:l.length,o:l.filter(ok).length}}).filter(x=>x.n).sort((a,b)=>b.n-a.n),mx=Math.max(1,...L.map(x=>x.n));
+    people='<h3 class="rp-t">Por persona</h3><div class="rp-bars">'+L.map(x=>'<div class="rp-br"><span class="rp-bn">'+esc(x.u.corto)+'</span>'+stack(x.o,x.n,mx)+'<b>'+pc(x.o,x.n)+'%</b><small>'+x.o+' de '+x.n+'</small></div>').join('')+'</div>'}
+  const mxp=Math.max(1,...names.map(n=>pj[n].length));
   return '<div class="rp">'+
    '<div class="rp-f"><label class="who-sel">Persona <select class="field" id="repuser">'+eq.map(u=>'<option value="'+u.id+'"'+(u.id===repUser?' selected':'')+'>'+esc(u.corto)+'</option>').join('')+'<option value="todos"'+(all?' selected':'')+'>Todo el equipo</option></select></label>'+
      '<div class="seg" role="group" aria-label="Período">'+btn('sem','Esta semana')+btn('pas','Semana pasada')+btn('mes','Este mes')+btn('mpas','Mes pasado')+'</div>'+
@@ -1871,14 +1895,14 @@ function rReporte(){
      '<label class="who-sel">Desde <input class="field" type="date" id="repd" value="'+(repPer==='rango'?(repD||''):R.from)+'"></label><label class="who-sel">Hasta <input class="field" type="date" id="reph" value="'+(repPer==='rango'?(repH||''):addDays(-1,R.to))+'"></label><button class="btn prim" data-repgo>Ver reporte</button>'+
      '<button class="btn sec" data-repprint>Imprimir o guardar PDF</button></div>'+
    '<div class="rp-h"><h2>'+esc(who)+'</h2><span>'+esc(R.label)+' · de lunes a viernes</span></div>'+
-   '<div class="rp-k"><div class="rp-c"><small>A tiempo</small><b>'+(fr===null?'—':fr+'<em>%</em>')+'</b><span>'+(mine.length?okN+' de '+mine.length+' entregas':'Sin tareas cerradas')+'</span></div>'+
-     '<div class="rp-c"><small>Tareas cerradas</small><b>'+mine.length+'</b><span>'+(mine.length-okN)+' fuera de fecha</span></div>'+
-     '<div class="rp-c"><small>Tiempo registrado</small><b class="t">'+hm(secs(logs))+'</b><span>horas trabajadas en el período</span></div></div>'+
-   '<h3 class="rp-t">Semana por semana</h3><div class="rp-w">'+(wk.length?wk.map((x,i)=>'<div class="rp-wr"><span class="rp-wn">S'+(i+1)+'</span><span class="rp-wd">'+fdate(x.s0)+' al '+fdate(addDays(4,x.s0))+'</span><span class="rp-wb"><i style="width:'+(x.r||0)+'%"></i></span><b>'+(x.r===null?'—':x.r+'%')+'</b><small>'+(x.l.length?x.l.filter(ok).length+' de '+x.l.length:'sin cierres')+'</small></div>').join('')+'<div class="rp-wr rp-fin"><span class="rp-wn">Total</span><span class="rp-wd">'+esc(R.label)+'</span><span class="rp-wb"><i style="width:'+(fr||0)+'%"></i></span><b>'+(fr===null?'—':fr+'%')+'</b><small>'+(mine.length?okN+' de '+mine.length:'')+'</small></div>':'<p class="hint">No hay semanas para mostrar.</p>')+'</div>'+
-   '<h3 class="rp-t">Detalle por proyecto <small>'+mine.length+' tareas cerradas</small></h3>'+
-   (names.length?names.map(n=>{const l=pj[n].sort((a,b)=>a.closedAt.localeCompare(b.closedAt)),c=S.clients[n]||{},op=!!repOpen[n];
-     return '<div class="rp-p"><button class="rp-ph" data-rexp="'+esc(n)+'" aria-expanded="'+op+'"><span class="rp-pn">'+(c.color?badge(c,24):'')+'<b>'+esc(n)+'</b><small>'+l.length+(l.length===1?' tarea':' tareas')+'</small></span><span class="rp-pr">'+l.filter(ok).length+' de '+l.length+' a tiempo</span><span class="rp-pt">'+hm(secs(logs.filter(x=>l.some(t=>t.id===x.task))))+'</span><span class="rp-ch">'+(op?'▲':'▼')+'</span></button>'+
-       (op?'<ul class="rp-tl">'+l.map(t=>'<li><span class="'+(ok(t)?'rp-ok':'rp-no')+'">'+(ok(t)?'A tiempo':'Tarde '+late(t)+(late(t)===1?' día':' días'))+'</span><span class="rp-tn">'+esc(ttl(t))+'</span><span class="rp-td">vencía '+fdate(t.due)+' · cerró '+fdate(t.closedAt)+'</span><span class="rp-th">'+hm(tsec(t))+'</span></li>').join('')+'</ul>':'')+'</div>'}).join(''):'<p class="hint">No hay tareas cerradas en este período.</p>')+
+   '<div class="rp-top"><div class="rp-don"><div class="rp-rw">'+ring+'<div class="rp-rc"><b>'+(fr===null?'—':fr+'<em>%</em>')+'</b><small>a tiempo</small></div></div>'+
+     '<div class="rp-dl"><div><b>'+okN+'</b><span>a tiempo</span></div><div><b class="lt">'+(mine.length-okN)+'</b><span>fuera de fecha</span></div><div><b>'+hm(secs(logs))+'</b><span>horas</span></div></div></div>'+
+     '<div class="rp-chart"><h3 class="rp-t">Semana por semana</h3>'+(wk.length?'<div class="rp-cols">'+cols+'</div>':'<p class="hint">No hay semanas para mostrar.</p>')+'<div class="rp-lg"><span><i class="o"></i>A tiempo</span><span><i class="l"></i>Fuera de fecha</span></div></div></div>'+
+   people+
+   '<h3 class="rp-t">Por proyecto <small>tocá un proyecto para ver cada tarea</small></h3>'+
+   (names.length?names.map(n=>{const l=pj[n].sort((a,b)=>a.closedAt.localeCompare(b.closedAt)),c=S.clients[n]||{},op=!!repOpen[n],o=l.filter(ok).length;
+     return '<div class="rp-p"><button class="rp-ph" data-rexp="'+esc(n)+'" aria-expanded="'+op+'"><span class="rp-pn">'+(c.color?badge(c,26):'')+'<b>'+esc(n)+'</b></span>'+stack(o,l.length,mxp)+'<span class="rp-pr"><b>'+pc(o,l.length)+'%</b> · '+o+' de '+l.length+'</span><span class="rp-pt">'+hm(secs(logs.filter(x=>l.some(t=>t.id===x.task))))+'</span><span class="rp-ch">'+(op?'▲':'▼')+'</span></button>'+
+       (op?'<div class="rp-tt"><div class="rp-th0"><span>Estado</span><span>Tarea</span><span>Vencía</span><span>Cerró</span><span>Horas</span></div>'+l.map(t=>'<div class="rp-tr"><span class="'+(ok(t)?'rp-ok':'rp-no')+'">'+(ok(t)?'A tiempo':'Tarde '+late(t)+(late(t)===1?' día':' días'))+'</span><span class="rp-tn">'+esc(ttl(t))+'</span><span>'+fdate(t.due)+'</span><span>'+fdate(t.closedAt)+'</span><span class="rp-th">'+hm(tsec(t))+'</span></div>').join('')+'</div>':'')+'</div>'}).join(''):'<p class="hint">No hay tareas cerradas en este período.</p>')+
    '</div>'}
 function rReportes(m){
   if(!admin()){go('inicio');return}
