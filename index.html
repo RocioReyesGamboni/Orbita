@@ -1742,7 +1742,7 @@ function raiseAlerts(){if(!S.clients)return;S.notifs=S.notifs||[];Object.entries
 function briefDoc(c,n,k){const B=BRIEFS[k],v=c.briefs[k]||{};const html='<html><head><meta charset="utf-8"><title>'+esc(B.n)+' · '+esc(n)+'</title></head><body style="font-family:Arial"><h1>'+esc(B.n)+'</h1><h2>Proyecto '+esc(n)+'</h2>'+B.q.map(x=>'<h3>'+esc(x[1])+'</h3><p>'+esc(v[x[0]]||'—').replace(/\n/g,'<br>')+'</p>').join('')+'</body></html>';
   const fn=(c.code+' - '+B.n).replace(/[\\/:*?"<>|]/g,'')+'.html';
   (async()=>{let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(x){}
-    if(!dl){toast('Guardado en Órbita. Descargar no está disponible en esta vista.');return}
+    if(!dl){const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Listo. Subí el archivo a la carpeta de Drive: se abre con Google Docs.');return}
     try{await dl.save({filename:fn,data:html});toast('Listo. Subí el archivo a la carpeta de Drive: se abre con Google Docs.')}catch(e){if(e&&e.code!=='declined')toast('No se pudo descargar el archivo.')}})()}
 /* guía para nombrar tareas */
 const NAMEHINT={'Diseño':['Contenido de la primera semana','Contenido de la segunda semana','Contenido de la tercera semana','Contenido de la cuarta semana'],'Contenido':['Programación y copys de la semana','Historias y moderación de la semana','Calendario de contenidos del mes'],'Marketing':['Estrategia de contenido del mes','Reunión mensual con el cliente','Informe mensual de resultados'],'Performance':['Optimización de campañas','Desarrollar creativos para pauta','Consultar cuántos leads están llegando','Informe semanal de pauta']};
@@ -2009,7 +2009,7 @@ const RTPAL=[['#4E324F','Ciruela'],['#7B4FE6','Violeta'],['#D8414F','Rojo'],['#C
 let infoOpen=false;
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('infod'))infoOpen=e.target.open},true);
 function docDownload(d){(async()=>{let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(x){}
-  if(!dl){toast('Descargar no está disponible en esta vista.');return}
+  if(!dl){try{const b=await (await fetch(d.data)).blob();const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=d.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('No se pudo descargar.')}return}
   try{const b=await (await fetch(d.data)).blob();await dl.save({filename:d.name,data:b})}catch(e){if(e&&e.code==='rejected_extension')toast('Ese tipo de archivo no se puede bajar desde acá. Subilo al Drive.');else if(e&&e.code!=='declined')toast('No se pudo descargar.')}})()}
 document.addEventListener('change',e=>{const inp=e.target;if(!inp.matches||!inp.matches('[data-docup]'))return;const t=S.tasks.find(x=>x.id===openId);if(!t)return;
   [...inp.files].forEach(f=>{if(f.size>2*1048576){toast(f.name+' pesa más de 2 MB: subilo al Drive y pegá el link.');return}
