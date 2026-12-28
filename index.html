@@ -1346,7 +1346,7 @@ const KEY='orbita-prodos-v10';let S;
 
 /* ===== reglas ===== */
 let sideMin=false;try{sideMin=localStorage.getItem('orbita-side-min')==='1'}catch(x){}
-let me=null,view='inicio',openId=null,tab='comentarios',boardMode='estado',mobileCol=null,curClient=null,cTab='tareas',calOff=0,hojaTab='calendario',hojaUser=null,hojaDay=null,hojaWeek=0,monthOff=0,utilOff=0,infTab='reporte',expanded={},tView='kanban',tUser='todos',lFilt='abiertas',hEst='todos',apTab='piezas',gUser='todos',gOff=0;
+let me=null,view='inicio',openId=null,tab='comentarios',boardMode='estado',mobileCol=null,curClient=null,cTab='tareas',calOff=0,hojaTab='calendario',hojaUser=null,hojaDay=null,hojaWeek=0,monthOff=0,utilOff=0,infTab='gantt',expanded={},tView='kanban',tUser='todos',lFilt='abiertas',hEst='todos',apTab='piezas',gUser='todos',gOff=0;
 const admin=()=>me&&me.admin;
 /* el tiempo trabajado es privado: cada persona ve solo el suyo, y solo Rocío (admin) ve el de todos */
 const seeTime=u=>!!me&&(me.admin||u===me.id);
@@ -1430,6 +1430,7 @@ function side(){
   const late=AT().filter(t=>mine(t)&&isLate(t)).length;
   const ap=approvals().length+(admin()?S.logs.filter(l=>l.estado==='pendiente'&&l.src==='manual').length:0);
   const items=[['inicio','Inicio','home'],['tareas','Tareas','tasks',late]].concat(isRev()?[['aprobaciones','Mis aprobaciones','approve',ap,'vio']]:[]).concat([['proyectos','Proyectos','folder'],['hojas','Hojas de horas','clock']]);
+  if(admin())items.push(['reportes','Reportes','tasks']);
   if(gestor())items.push(['admin','Administración','chart']);
   const recs=CLs().filter(n=>admin()||S.clients[n].equipo.includes(me.id)).slice(0,8);
   document.getElementById('side').innerHTML='<div class="sbrand"><div class="brand">'+PIN('ringSide')+'<span class="brand-word lbl">Prodos</span></div><button class="sidecol" data-sidecol aria-label="'+(sideMin?'Abrir menú':'Cerrar menú')+'" title="'+(sideMin?'Abrir menú':'Cerrar menú')+'"><svg class="i" viewBox="0 0 24 24"><path d="'+(sideMin?'M10 6l6 6-6 6':'M14 6l-6 6 6 6')+'"/></svg></button></div>'+
@@ -1442,7 +1443,7 @@ function side(){
 function go(v,o){if(v==='equipo'||v==='informes'){admTab=v;v='admin'}view=v;if(o&&o.client){curClient=o.client;cTab=o.tab||'tareas'}closeSide();side();
   const m=document.getElementById('main');
   if(v==='calendario'){view='tareas';tView='calendario'}
-  ({inicio:rInicio,tareas:rTareas,aprobaciones:rAprob,proyectos:rProyectos,cliente:rCliente,hojas:rHojas,admin:rAdmin,perfil:rPerfil}[view]||rInicio)(m);
+  ({inicio:rInicio,tareas:rTareas,aprobaciones:rAprob,proyectos:rProyectos,cliente:rCliente,hojas:rHojas,reportes:rReportes,admin:rAdmin,perfil:rPerfil}[view]||rInicio)(m);
   
   if(openId)renderSheet();ring();hdr();
 }
@@ -1879,14 +1880,16 @@ function rReporte(){
      return '<div class="rp-p"><button class="rp-ph" data-rexp="'+esc(n)+'" aria-expanded="'+op+'"><span class="rp-pn">'+(c.color?badge(c,24):'')+'<b>'+esc(n)+'</b><small>'+l.length+(l.length===1?' tarea':' tareas')+'</small></span><span class="rp-pr">'+l.filter(ok).length+' de '+l.length+' a tiempo</span><span class="rp-pt">'+hm(secs(logs.filter(x=>l.some(t=>t.id===x.task))))+'</span><span class="rp-ch">'+(op?'▲':'▼')+'</span></button>'+
        (op?'<ul class="rp-tl">'+l.map(t=>'<li><span class="'+(ok(t)?'rp-ok':'rp-no')+'">'+(ok(t)?'A tiempo':'Tarde '+late(t)+(late(t)===1?' día':' días'))+'</span><span class="rp-tn">'+esc(ttl(t))+'</span><span class="rp-td">vencía '+fdate(t.due)+' · cerró '+fdate(t.closedAt)+'</span><span class="rp-th">'+hm(tsec(t))+'</span></li>').join('')+'</ul>':'')+'</div>'}).join(''):'<p class="hint">No hay tareas cerradas en este período.</p>')+
    '</div>'}
+function rReportes(m){
+  if(!admin()){go('inicio');return}
+  m.innerHTML='<div class="page-h"><div><h1>Reportes <span class="only">Solo vos</span></h1><div class="sub">Cuánto cumplió cada persona, semana por semana, y todas las tareas que lo respaldan.</div></div></div>'+rReporte();bindReporte()}
 function bindReporte(){
   const g=id=>document.getElementById(id);
-  g('repuser').addEventListener('change',e=>{repUser=e.target.value;go('informes')});
-  g('repmes').addEventListener('change',e=>{if(e.target.value){repMes=e.target.value;repPer='sel';go('informes')}});}
+  g('repuser').addEventListener('change',e=>{repUser=e.target.value;go('reportes')});
+  g('repmes').addEventListener('change',e=>{if(e.target.value){repMes=e.target.value;repPer='sel';go('reportes')}});}
 function rInformes(m){
   if(!admin()){go('inicio');return}
-  let h='<div class="page-h"><div><h1>Informes <span class="only">Solo vos</span></h1><div class="sub">Cómo trabaja, rinde y entrega el equipo. Nadie más ve esta sección.</div></div><div class="seg"><button data-itab="reporte" aria-pressed="'+(infTab==='reporte')+'">Reporte por persona</button><button data-itab="gantt" aria-pressed="'+(infTab==='gantt')+'">Línea de tiempo</button><button data-itab="recursos" aria-pressed="'+(infTab==='recursos')+'">Utilización de recursos</button><button data-itab="equipo" aria-pressed="'+(infTab==='equipo')+'">Rendimiento</button><button data-itab="clientes" aria-pressed="'+(infTab==='clientes')+'">Horas por cliente</button></div></div>';
-  if(infTab==='reporte'){m.innerHTML=h+rReporte();bindReporte();return}
+  let h='<div class="page-h"><div><h1>Informes <span class="only">Solo vos</span></h1><div class="sub">Cómo trabaja, rinde y entrega el equipo. Nadie más ve esta sección.</div></div><div class="seg"><button data-itab="gantt" aria-pressed="'+(infTab==='gantt')+'">Línea de tiempo</button><button data-itab="recursos" aria-pressed="'+(infTab==='recursos')+'">Utilización de recursos</button><button data-itab="equipo" aria-pressed="'+(infTab==='equipo')+'">Rendimiento</button><button data-itab="clientes" aria-pressed="'+(infTab==='clientes')+'">Horas por cliente</button></div></div>';
   if(infTab==='gantt'){h+=gantt();m.innerHTML=h;const g=document.getElementById('guser');if(g)g.addEventListener('change',e=>{gUser=e.target.value;go('informes')});const sc=document.querySelector('.gwrap');if(sc&&!gOff){const td=sc.querySelector('.gtoday');if(td){const gl=sc.querySelector('.gl').offsetWidth;sc.scrollLeft=Math.max(0,td.offsetLeft-gl-(sc.clientWidth-gl)*0.6)}}return}
   if(infTab==='recursos'){
     const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+utilOff);const y=base.getFullYear(),mo=base.getMonth(),dim=new Date(y,mo+1,0).getDate();
@@ -2361,9 +2364,9 @@ document.addEventListener('click',e=>{
   if(el=q('[data-month]')){monthOff+=Number(el.dataset.month);go(view==='admin'?'admin':'hojas');return}
   if(el=q('[data-util]')){utilOff+=Number(el.dataset.util);go('informes');return}
   if(el=q('[data-itab]')){infTab=el.dataset.itab;go('informes');return}
-  if(el=q('[data-rper]')){repPer=el.dataset.rper;go('informes');return}
-  if(el=q('[data-repgo]')){const a=document.getElementById('repd').value,b=document.getElementById('reph').value;if(a&&b&&a<=b){repD=a;repH=b;repPer='rango';go('informes')}else toast('Poné las dos fechas, de la más vieja a la más nueva.');return}
-  if(el=q('[data-rexp]')){repOpen[el.dataset.rexp]=!repOpen[el.dataset.rexp];go('informes');return}
+  if(el=q('[data-rper]')){repPer=el.dataset.rper;go('reportes');return}
+  if(el=q('[data-repgo]')){const a=document.getElementById('repd').value,b=document.getElementById('reph').value;if(a&&b&&a<=b){repD=a;repH=b;repPer='rango';go('reportes')}else toast('Poné las dos fechas, de la más vieja a la más nueva.');return}
+  if(el=q('[data-rexp]')){repOpen[el.dataset.rexp]=!repOpen[el.dataset.rexp];go('reportes');return}
   if(el=q('[data-repprint]')){window.print();return}
   if(el=q('[data-exp]')){expanded[el.dataset.exp]=!expanded[el.dataset.exp];go('informes');return}
   if(el=q('[data-alert]')){const a=el.dataset.alert;if(a.startsWith('c:'))go('cliente',{client:a.slice(2),tab:'plan'});else openTask(Number(a));return}
