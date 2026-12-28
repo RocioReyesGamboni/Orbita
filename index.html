@@ -979,6 +979,7 @@
   .ot-t{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);opacity:1}
   .k-5 .ot-c>small:last-child{font-size:12px;color:var(--plum);opacity:.85;margin:0}
   .k-5 b{display:flex;align-items:baseline;gap:2px;line-height:1;margin-top:2px}
+  .wl2{display:block;font-size:9px;opacity:.7;margin-top:1px}
   .k-5 b em{font-style:normal;font-size:.5em;font-weight:500;margin-left:1px;position:relative;top:-.12em}
   .k-5 b.nil{color:var(--lila);opacity:.6}
   button.k-5 .kbar{margin:6px 0 2px!important;height:6px!important}
@@ -1431,18 +1432,19 @@ function hoja(uid){
   const max=Math.max(4*3600,...per),tot=per.reduce((a,b)=>a+b,0);
   return '<section class="widget w-wide"><h3>Mi hoja de horas<span class="n">'+hm(tot)+' esta semana</span><button class="linkbtn" data-go="hojas">Ver hojas de horas →</button></h3><div class="hbars">'+days.map((d,i)=>'<div class="hb'+(d===TODAY?' hoy':'')+'"><span class="hv">'+(per[i]?hm(per[i]):'')+'</span><span class="hcol"><i style="height:'+Math.round(per[i]/max*100)+'%"></i></span><span class="hd">'+fday(d)+'</span></div>').join('')+'</div></section>';
 }
-/* semanas de lunes a domingo; una semana pertenece al mes en que cae su domingo */
+/* semanas de trabajo: lunes a viernes (lo del fin de semana suma a la semana que termina). Cada semana es del mes donde caen la mayoría
+   de sus días de trabajo (su miércoles): la del 28/12 al 1/1 es la S5 de diciembre y enero arranca el lunes 4. */
 function atCalc(closed,today){
   const ok=t=>t.closedAt<=t.due,rate=l=>l.length?Math.round(l.filter(ok).length/l.length*100):null,
     inR=(t,x,y)=>!!t.closedAt&&t.closedAt>=x&&t.closedAt<y,
-    mOf=ws=>addDays(6,ws).slice(0,7),
+    mOf=ws=>addDays(2,ws).slice(0,7),
     ws=weekStart(today),mo=mOf(ws),first=mo+'-01',
-    wk=m=>{const L=[];for(let s0=weekStart(m+'-01');mOf(s0)===m;s0=addDays(7,s0))L.push(s0);return L},
+    wk=m=>{const L=[];for(let s0=addDays(-7,weekStart(m+'-01'));mOf(s0)<=m;s0=addDays(7,s0))if(mOf(s0)===m)L.push(s0);return L},
     all=wk(mo),a0=all[0],pm=mOf(addDays(-7,a0)),pall=wk(pm),
     w=closed.filter(t=>inR(t,ws,addDays(7,ws))),pv=closed.filter(t=>inR(t,addDays(-7,ws),ws)),
     mm=closed.filter(t=>inR(t,a0,addDays(7,ws))),pmm=closed.filter(t=>inR(t,pall[0],a0)),
     weeks=all.filter(s0=>s0<=ws).map((s0,i)=>{const l=closed.filter(t=>inR(t,s0,addDays(7,s0)));return {i:i+1,s0,l,r:rate(l),cur:s0===ws}});
-  return {ok,w,mm,wr:rate(w),mr:rate(mm),pwr:rate(pv),pmr:rate(pmm),weeks,first}}
+  return {ok,w,mm,wr:rate(w),mr:rate(mm),pwr:rate(pv),pmr:rate(pmm),weeks,first,mo}}
 function rInicio(m){
   /* el tablero cuenta lo tuyo y lo que creaste: si se cierra o vuelve con ajustes, se mueve solo */
   const B=AT().filter(t=>(t.assignee===me.id||(t.parts||[]).includes(me.id))&&!isSched(t)),L=AT().filter(t=>mine(t)&&!isSched(t)),open=L.filter(t=>t.status!=='completado');
@@ -1461,9 +1463,9 @@ function rInicio(m){
      const A=atCalc(bClosed,TODAY),{w,mm,wr,mr,pwr,pmr,weeks,first}=A,ok=A.ok;
      const big=(v)=>v===null?'<b class="nil">—</b>':'<b>'+v+'<em>%</em></b>';
      return '<button class="k5 k-5" data-golist="cerradas"><span class="kl">Entregadas a tiempo</span><span class="ot">'+
-       '<span class="ot-c"><small class="ot-t">Esta semana</small>'+big(wr)+'<span class="kbar"><i style="width:'+(wr||0)+'%"></i></span><small>'+(w.length?w.filter(ok).length+' de '+w.length+' cerradas':'Arranca el lunes de cero')+(pwr!==null?' · semana pasada '+pwr+'%':'')+'</small></span>'+
+       '<span class="ot-c"><small class="ot-t">Esta semana</small>'+big(wr)+'<span class="kbar"><i style="width:'+(wr||0)+'%"></i></span><small>'+(w.length?w.filter(ok).length+' de '+w.length+' cerradas hasta hoy':'Arranca el lunes de cero')+(pwr!==null?' · semana pasada '+pwr+'%':'')+'</small></span>'+
        '<span class="ot-c"><small class="ot-t">Mes de '+MESm[parseD(first).getMonth()]+'</small>'+big(mr)+'<span class="kbar"><i style="width:'+(mr||0)+'%"></i></span><small>'+(mm.length?mm.filter(ok).length+' de '+mm.length+' cerradas':'Sin tareas cerradas este mes')+(pmr!==null?' · mes pasado '+pmr+'%':'')+'</small></span>'+
-       '<span class="ot-c ot-w"><small class="ot-t">Semana por semana</small><span class="wks">'+weeks.map(x=>'<span class="wk'+(x.cur?' cur':'')+'" title="Semana del '+dmy(x.s0)+' · '+(x.l.length?x.l.filter(ok).length+' de '+x.l.length+' a tiempo':'sin cierres')+'"><span class="wv">'+(x.r===null?'—':x.r+'%')+'</span><span class="wt"><i style="height:'+(x.r||0)+'%"></i></span><span class="wl">S'+x.i+'</span></span>').join('')+'</span></span>'+
+       '<span class="ot-c ot-w"><small class="ot-t">Semana por semana</small><span class="wks">'+weeks.map(x=>'<span class="wk'+(x.cur?' cur':'')+'" title="Semana del '+dmy(x.s0)+' al '+dmy(addDays(4,x.s0))+(x.cur?' (en curso)':'')+' · '+(x.l.length?x.l.filter(ok).length+' de '+x.l.length+' a tiempo':'sin cierres')+'"><span class="wv">'+(x.r===null?'—':x.r+'%')+'</span><span class="wt"><i style="height:'+(x.r||0)+'%"></i></span><span class="wl">S'+x.i+'</span>'+(x.cur?'<span class="wl2">en curso</span>':'')+'</span>').join('')+'</span></span>'+
        '</span></button>'})()+
    '<div class="boxes">'+
     box('Mis tareas atrasadas',late,'atrasadas','Nada atrasado. Seguí así.',t=>{const n=daysBetween(t.due,TODAY);return wrow(t,'atrasada por '+n+' día'+(n>1?'s':''),'red')},'b-late','late')+
