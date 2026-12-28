@@ -2094,10 +2094,13 @@ function openMember(id){const isNew=!id,u=isNew?{rol:'Diseño'}:P(id);
 function darBaja(id){const u=P(id);if(!u.id||!admin()||id===me.id)return;
   const ab=S.tasks.filter(t=>t.assignee===id&&t.status!=='completado'),pj=Object.keys(S.clients).filter(n=>S.clients[n].equipo.includes(id));
   modal('<h3>Dar de baja a '+esc(u.corto)+'</h3><p style="color:var(--muted);font-size:13px;line-height:1.5">'+esc(u.corto)+' deja de aparecer en el equipo y ya no puede entrar. Sus tareas cerradas, horas y comentarios quedan como historial.'+(ab.length?' Sus <b>'+ab.length+' tareas abiertas</b> pasan a vos.':'')+'</p><div class="actions"><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-bajaok="'+id+'">Dar de baja</button></div>')}
-function darBajaOk(id){const u=P(id);if(!u.id||!admin()||id===me.id)return;
+function aplicarBaja(id){const u=P(id);if(!u.id||!admin()||id===me.id||u.baja)return false;
   S.tasks.forEach(t=>{if(t.assignee!==id||t.status==='completado')return;if(t.running)stopRun(t);t.assignee=me.id;hist(t,'pasó a '+me.corto+' porque '+u.corto+' ya no está en el equipo')});
   Object.keys(S.clients).forEach(n=>{const c=S.clients[n];c.equipo=c.equipo.filter(x=>x!==id);if(c.owner===id)c.owner=me.id});
-  u.baja=true;S.team=TEAM;save();closeModal();toast(u.corto+' ya no está en el equipo');go(view)}
+  u.baja=true;S.team=TEAM;save();return true}
+function darBajaOk(id){const u=P(id);if(aplicarBaja(id)){closeModal();toast(u.corto+' ya no está en el equipo');go(view)}}
+/* bajas pedidas por Rocío: se aplican una sola vez cuando entra ella (Facundo y Adrián) */
+const BAJAS_PEDIDAS=['facundo','adrian'];
 function archProj(n){const ab=S.tasks.filter(t=>t.client===n&&t.status!=='completado').length;
   modal('<h3>Archivar '+esc(n)+'</h3><p style="color:var(--muted);font-size:13.5px;line-height:1.5">El proyecto y sus tareas dejan de verse en el tablero, las listas y los reportes del equipo. No se borra nada'+(ab?': sus '+ab+' tareas abiertas quedan guardadas como están':'')+'. Solo vos lo ves, en <b>Proyectos → Archivados</b>, y si el cliente vuelve lo reactivás con un click.</p><div class="actions"><button class="btn sec" data-closemodal-btn>Cancelar</button><button class="btn prim" data-archok="'+esc(n)+'">Archivar</button></div>')}
 function archOk(n){if(!admin()||!S.clients[n])return;S.tasks.forEach(t=>{if(t.client===n&&t.running)stopRun(t)});
@@ -2615,6 +2618,7 @@ async function enterWith(session){
   me=u;takeSnap();applyBrand(S);syncTeam();recurTick();
   S.tasks.forEach(t=>{if(t.running&&t.assignee===me.id&&!t.runStart)t.runStart=Date.now();});
   if(admin()&&typeof seedNewClients==='function')seedNewClients();
+  if(admin())BAJAS_PEDIDAS.forEach(id=>aplicarBaja(id));
   hojaUser=me.admin?'todos':me.id;tUser='yo';
   S.sessions[me.id]={on:true,in:new Date().toTimeString().slice(0,5),out:''};
   splash(me);document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;go('inicio');
