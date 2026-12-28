@@ -2359,7 +2359,10 @@ function ownersFor(t,to){const mk=t.maker||t.assignee;
   const tm=x=>x==='rocio'||C(t).equipo.includes(x);
   if(to==='revision'){const L=REV.filter(x=>x!==mk&&tm(x));return L.length?L:REV.filter(x=>x!==mk)}
   if(to==='enviado'){const L=SEND.filter(tm);return L.length?L:SEND.slice()}
-  if(to==='ajustes')return [mk].concat(C(t).equipo.filter(x=>x!==mk&&P(x).area===P(mk).area));
+  if(to==='ajustes'){/* vuelve a quien hizo la pieza (la diseñadora si es de diseño) y se ofrece a todo el equipo del proyecto */
+    const first=[t.assignee,mk].find(x=>x&&P(x).area==='Diseño')||mk;
+    const L=[first,mk,t.assignee].concat(C(t).equipo).filter((x,i,a)=>x&&P(x).id&&!P(x).baja&&a.indexOf(x)===i);
+    return L}
   return null}
 function handTo(t,owner){if(!owner||owner===t.assignee)return;const prev=t.assignee;t.assignee=owner;hist(t,'se la pasó a '+P(owner).corto+(prev?' (la tenía '+P(prev).corto+')':''),1);if(owner!==me.id)notify(owner,me.id,t.id,'asignada','')}
 let apNote='';
