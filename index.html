@@ -203,6 +203,7 @@
   .comment .who{font-weight:500;font-size:13.5px}
   .comment p{font-size:14px;line-height:1.5;margin-top:2px;white-space:pre-line}
   .comment .when{font-size:12px;color:var(--muted);margin-top:4px}
+  .linkb{background:none;border:0;padding:0;font:inherit;color:var(--violeta,#7B4FE6);cursor:pointer;text-decoration:underline}.linkb:hover{opacity:.75}
   .mention{color:var(--violet);font-weight:500}
   .cform{display:grid;gap:8px;margin-top:10px}
   .cform textarea{min-height:70px;resize:vertical}
@@ -1553,7 +1554,7 @@ function listBody(L){
 }
 
 /* ===== FICHA DE TAREA (como Zoho) ===== */
-function openTask(id){openId=id;tab='comentarios';renderSheet()}
+function openTask(id){openId=id;tab='comentarios';cedit=null;renderSheet()}
 function closeSheet(){clearTimeout(dsvT);if(flushDesc())save();openId=null;const s=document.getElementById('sheet');if(s)s.remove();const b=document.getElementById('sheetBg');if(b)b.remove();go(view)}
 function mentionize(s){return esc(s).replace(/@([A-Za-zÁÉÍÓÚáéíóúñÑ]+( Cruz)?)/g,'<span class="mention">@$1</span>')}
 function renderSheet(){
@@ -1564,7 +1565,7 @@ function renderSheet(){
   const tr=transitions(t);
   let tp='';
   if(tab==='comentarios'){
-    tp=(t.comments.length?t.comments.map(c=>'<div class="comment"><span class="av">'+ini(P(c.by).corto)+'</span><div><div class="who">'+esc(P(c.by).nombre)+'</div>'+(c.cc&&c.cc.filter(x=>x!=='rocio').length?'<div class="cc">cc: '+c.cc.filter(x=>x!=='rocio').map(id=>esc(P(id).corto)).join(', ')+'</div>':'')+'<p>'+mentionize(c.text)+'</p><div class="when">'+esc(c.d.split(' ')[0]?dmy(c.d.split(' ')[0])+' '+(c.d.split(' ')[1]||''):'')+'</div></div></div>').join(''):'')+
+    tp=(t.comments.length?t.comments.map((c,ci)=>'<div class="comment"><span class="av">'+ini(P(c.by).corto)+'</span><div style="flex:1;min-width:0"><div class="who">'+esc(P(c.by).nombre)+'</div>'+(c.cc&&c.cc.filter(x=>x!=='rocio').length?'<div class="cc">cc: '+c.cc.filter(x=>x!=='rocio').map(id=>esc(P(id).corto)).join(', ')+'</div>':'')+(cedit&&cedit.id===t.id&&cedit.i===ci?'<textarea class="field" id="cetext" rows="3" style="margin-top:6px;width:100%">'+esc(c.text)+'</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary sm" data-cesave="'+ci+'">Guardar</button><button class="btn sm" data-cecancel>Cancelar</button></div>':'<p>'+mentionize(c.text)+'</p><div class="when">'+esc(c.d.split(' ')[0]?dmy(c.d.split(' ')[0])+' '+(c.d.split(' ')[1]||''):'')+(c.e?' · editado':'')+(me&&c.by===me.id?' · <button type="button" class="linkb" data-ceedit="'+ci+'">Editar</button>':'')+'</div>')+'</div></div>').join(''):'')+
       '<div class="cform"><div class="mbtns">'+C(t).equipo.filter(id=>id!==me.id).map(P).map(p=>'<button data-mention="'+esc(p.corto)+'">@'+esc(p.corto)+'</button>').join('')+'</div><textarea class="field" id="ctext" placeholder="Escribí un comentario. Mencioná a alguien con @."></textarea><div class="ccrow">'+'<button class="btn prim" data-comment>Comentar</button></div></div>';
   }else if(tab==='horas'){
     tp='<div class="htot"><span>Total registrado</span><b>'+(seeTime(t.assignee)?hm(t.seconds):(logs.length?hm(logs.reduce((a,l)=>a+l.secs,0)):'—'))+'</b>'+(seeTime(t.assignee)&&(ed||gestor())?'<button class="btn sec sm" data-totedit>'+PENCIL+' Corregir total</button>':'')+'</div><div class="tbl"><table><thead><tr><th>Fecha</th><th>Usuario</th><th class="num">Horas</th><th class="num">Período</th><th>Origen</th><th>Estado</th><th></th></tr></thead><tbody>'+(logs.length?logs.map(l=>'<tr><td>'+dmy(l.date)+'</td><td>'+esc(P(l.user).corto)+'</td><td class="num">'+(l.secs<0?'−'+hm(-l.secs):hm(l.secs))+'</td><td class="num">'+(l.ajuste?'Ajuste del total':esc(l.from)+' - '+esc(l.to))+'</td><td>'+srcChip(l)+'</td><td>'+estChip(l)+'</td><td class="num">'+(canLog(l)?(l.ajuste?'<button class="linkbtn" data-lgdel="'+l.id+'">Borrar</button>':'<button class="linkbtn" data-lgedit="'+l.id+'">Corregir</button>'):'')+'</td></tr>').join(''):'<tr><td colspan="7">Sin registros todavía.</td></tr>')+'</tbody></table></div>'+
@@ -2008,6 +2009,7 @@ function rich(v){if(!v)return '';return /<\/?(b|strong|i|em|u|ul|ol|li|br|p|div|
 const RTPAL=[['#4E324F','Ciruela'],['#7B4FE6','Violeta'],['#D8414F','Rojo'],['#C27A12','Ámbar'],['#2F8F5B','Verde'],['#2C5FB3','Azul']];
 let infoOpen=false;
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('infod'))infoOpen=e.target.open},true);
+let cedit=null;
 function docDownload(d){(async()=>{let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(x){}
   if(!dl){try{const b=await (await fetch(d.data)).blob();const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=d.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('No se pudo descargar.')}return}
   try{const b=await (await fetch(d.data)).blob();await dl.save({filename:d.name,data:b})}catch(e){if(e&&e.code==='rejected_extension')toast('Ese tipo de archivo no se puede bajar desde acá. Subilo al Drive.');else if(e&&e.code!=='declined')toast('No se pudo descargar.')}})()}
@@ -2459,6 +2461,10 @@ document.addEventListener('click',e=>{
   if(t){
     if(el=q('[data-tab]')){tab=el.dataset.tab;renderSheet();return}
     if(el=q('[data-mention]')){const ta=document.getElementById('ctext');ta.value+=(ta.value&&!ta.value.endsWith(' ')?' ':'')+'@'+el.dataset.mention+' ';ta.focus();return}
+    if(el=q('[data-ceedit]')){cedit={id:t.id,i:+el.dataset.ceedit};renderSheet();setTimeout(()=>{const x=document.getElementById('cetext');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},30);return}
+    if(q('[data-cecancel]')){cedit=null;renderSheet();return}
+    if(el=q('[data-cesave]')){const i=+el.dataset.cesave,c=t.comments[i],v=(document.getElementById('cetext').value||'').trim();if(!c||c.by!==me.id){cedit=null;renderSheet();return}if(!v){toast('El comentario no puede quedar vacío.');return}
+      if(v!==c.text){const antes=mentionsIn(c.text),nuevos=mentionsIn(v).filter(u=>!antes.includes(u)&&C(t).equipo.includes(u));c.text=v;c.e=TODAY+' '+nowHM();nuevos.forEach(u=>notify(u,me.id,t.id,'mencion',v));hist(t,'editó un comentario',1);save();toast('Comentario editado')}cedit=null;renderSheet();return}
     if(q('[data-comment]')){const v=document.getElementById('ctext').value.trim();if(!v)return;const cc=[...document.querySelectorAll('[data-cc][aria-pressed="true"]')].map(b=>b.dataset.cc);t.comments.push({by:me.id,text:v,d:TODAY+' '+nowHM(),cc});const mm=mentionsIn(v).filter(u=>C(t).equipo.includes(u));mm.forEach(u=>notify(u,me.id,t.id,'mencion',v));cc.filter(u=>!mm.includes(u)).forEach(u=>notify(u,me.id,t.id,'cc',v));hist(t,'comentó'+(cc.length?' con copia a '+cc.map(id=>P(id).corto).join(', '):''),1);save();renderSheet();toast('Comentario publicado');return}
     if(q('[data-addlog]')){const d=document.getElementById('lgd').value,f=document.getElementById('lgf').value,to=document.getElementById('lgt').value;if(!d||!f||!to||to<=f){toast('Revisá el horario: el fin tiene que ser después del inicio.');return}
       const secs=(Number(to.slice(0,2))*60+Number(to.slice(3)))*60-(Number(f.slice(0,2))*60+Number(f.slice(3)))*60;S.logs.push({id:uid(),task:t.id,user:t.assignee,date:d,from:f,to,secs,fact:true,src:'manual',estado:admin()&&t.assignee===me.id?'aprobado':'pendiente'});t.seconds+=secs;hist(t,'cargó a mano '+hm(secs)+' h del '+dmy(d)+' ('+f+' a '+to+')',1);save();renderSheet();toast('Registro agregado. Queda pendiente hasta que Rocío lo apruebe.');return}
